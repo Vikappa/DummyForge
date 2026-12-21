@@ -89,12 +89,11 @@ internal sealed class ResidentWeapon
 
     internal void UpdateCounts(ResidentNPC resident)
     {
-        Array.Clear(Owner.ownedProjectileCounts);
         ActiveSummons = 0;
         HasHeldProjectile = false;
         Owner.numMinions = 0;
         Owner.slotsMinions = 0f;
-        _projectiles.RemoveWhere(p => !p.active || !p.GetGlobalProjectile<ResidentProjectile>().BelongsTo(resident));
+        _projectiles.RemoveWhere(p => !p.active || ResidentProjectile.From(p)?.BelongsTo(resident) != true);
         foreach (Projectile p in _projectiles)
         {
             if (p.type >= 0 && p.type < Owner.ownedProjectileCounts.Length)
@@ -113,10 +112,9 @@ internal sealed class ResidentWeapon
         }
     }
 
-    internal bool NeedsUpdate(NPC npc, bool attacking)
+    internal bool NeedsUpdate(bool attacking)
     {
-        if (HasThreat || attacking || _projectiles.Count > 0 ||
-            Array.Exists(npc.buffTime, time => time > 0) || Array.Exists(Owner.buffTime, time => time > 0))
+        if (HasThreat || attacking || _projectiles.Count > 0)
         {
             _idlePrepared = false;
             return true;
@@ -129,22 +127,15 @@ internal sealed class ResidentWeapon
 
     internal void Prepare(ResidentNPC resident)
     {
-        // Run only buff processing on the private owner, never Player.Update or
-        // ItemCheck, which also process movement, inventory, blocks and networking.
         Owner.ResetEffects();
         UpdateCounts(resident);
-        NPC npc = resident.NPC;
-        for (int i = 0; i < npc.buffType.Length; i++)
+        // Only a live summon needs a maintenance buff on the private owner.
+        // The resident's buffs and immunities belong entirely to NPC.Update.
+        if (Summon && ActiveSummons > 0 && Item.buffType > 0)
         {
-            int buff = npc.buffType[i];
-            if (buff > 0 && npc.buffTime[i] > 0)
-                Owner.AddBuff(buff, npc.buffTime[i], quiet: true);
-        }
-        if (Summon && Item.buffType > 0 && (HasThreat || ActiveSummons > 0))
             Owner.AddBuff(Item.buffType, 2, quiet: true);
-        PlayerLoader.PreUpdateBuffs(Owner);
-        Owner.UpdateBuffs(Main.maxPlayers);
-        PlayerLoader.PostUpdateBuffs(Owner);
+            Owner.UpdateBuffs(Main.maxPlayers);
+        }
         // Projectile.Update counts each minion as it runs, just as the real
         // player update does. Starting with existing totals would kill a full
         // minion slot a second time on the next projectile update.
@@ -195,21 +186,6 @@ internal sealed class ResidentWeapon
 
     internal bool CanFire => HasThreat && Enabled && (!Summon || ActiveSummons == 0) && !HasHeldProjectile && !Owner.noItems &&
         !Owner.CCed && (Item.mana <= 0 || !Owner.silence);
-
-    internal void ApplyOwnerBuffsTo(NPC npc)
-    {
-        // Weapon effects which add buffs to their user also reach the real NPC.
-        // Summoning buffs belong to the isolated owner which maintains its minions.
-        for (int i = 0; i < Owner.buffType.Length; i++)
-        {
-            int buff = Owner.buffType[i];
-            if (buff <= 0 || Owner.buffTime[i] <= 0 || Summon && buff == Item.buffType)
-                continue;
-            int existing = npc.FindBuffIndex(buff);
-            if (existing < 0 || npc.buffTime[existing] + 1 < Owner.buffTime[i])
-                npc.AddBuff(buff, Owner.buffTime[i]);
-        }
-    }
 
     internal void Disable() => Enabled = false;
 }

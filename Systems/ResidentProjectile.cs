@@ -16,6 +16,14 @@ public sealed class ResidentProjectile : GlobalProjectile
     internal bool IsResident => _npcIndex >= 0;
     public override bool InstancePerEntity => true;
 
+    // Empty slots and partially initialized projectiles have no global instances.
+    internal static ResidentProjectile From(Projectile projectile)
+    {
+        if (projectile.type <= ProjectileID.None || !projectile.TryGetGlobalProjectile(out ResidentProjectile marker))
+            return null;
+        return marker.IsResident ? marker : null;
+    }
+
     public override void SetDefaults(Projectile projectile)
     {
         _npcIndex = -1;
@@ -30,7 +38,7 @@ public sealed class ResidentProjectile : GlobalProjectile
             if (parent.Entity is NPC npc)
                 resident = npc.ModNPC as ResidentNPC;
             else if (parent.Entity is Projectile previous)
-                resident = previous.GetGlobalProjectile<ResidentProjectile>().Resolve();
+                resident = From(previous)?.Resolve();
         }
         if (resident == null || projectile.owner != Main.maxPlayers || resident.CombatWeapon == null)
             return;
@@ -95,12 +103,6 @@ public sealed class ResidentProjectile : GlobalProjectile
     {
         if (IsResident && projectile.DamageType.UseStandardCritCalcs && Main.rand.Next(100) < projectile.CritChance)
             modifiers.SetCrit();
-    }
-
-    public override void OnHitNPC(Projectile projectile, NPC target, NPC.HitInfo hit, int damageDone)
-    {
-        if (Main.netMode != NetmodeID.MultiplayerClient && Resolve() is { } resident)
-            resident.CombatWeapon?.ApplyOwnerBuffsTo(resident.NPC);
     }
 
     public override void OnKill(Projectile projectile, int timeLeft)

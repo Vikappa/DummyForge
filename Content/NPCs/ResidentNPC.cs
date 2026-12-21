@@ -193,11 +193,11 @@ public sealed class ResidentNPC : ModNPC
                     NPC.netUpdate = true;
             }
         }
-        weapon.UpdatePose(NPC, IsAttacking ? (int)NPC.ai[1] : 0);
         try
         {
-            if (weapon.NeedsUpdate(NPC, IsAttacking))
+            if (weapon.NeedsUpdate(IsAttacking))
             {
+                weapon.UpdatePose(NPC, IsAttacking ? (int)NPC.ai[1] : 0);
                 using var scope = new ResidentCombatSystem.OwnerScope(this);
                 weapon.Prepare(this);
                 if (!IsAttacking && Main.netMode != NetmodeID.MultiplayerClient)
@@ -257,7 +257,6 @@ public sealed class ResidentNPC : ModNPC
                     return;
                 }
                 ItemLoader.UseItem(weapon.Item, weapon.Owner);
-                weapon.ApplyOwnerBuffsTo(NPC);
                 NotifyWeaponUse();
             }
         }
@@ -442,7 +441,7 @@ public sealed class ResidentNPC : ModNPC
         _visual.itemTime = armed ? (_visual.itemAnimation - 1) % weapon.UseTime + 1 : 0;
         _visual.heldProj = -1;
         if (armed && weapon.Owner.heldProj >= 0 && weapon.Owner.heldProj < Main.maxProjectiles &&
-            Main.projectile[weapon.Owner.heldProj] is { active: true } held && held.GetGlobalProjectile<ResidentProjectile>().BelongsTo(this))
+            Main.projectile[weapon.Owner.heldProj] is { active: true } held && ResidentProjectile.From(held)?.BelongsTo(this) == true)
             _visual.heldProj = weapon.Owner.heldProj;
         _visual.controlUseItem = armed;
         _visual.channel = armed && weapon.Item.channel;

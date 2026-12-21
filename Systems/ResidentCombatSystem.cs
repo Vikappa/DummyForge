@@ -86,7 +86,7 @@ public sealed class ResidentCombatSystem : ModSystem
 
     public override void ClearWorld() => Projectiles.Clear();
 
-    public override void PreUpdateNPCs() => Projectiles.RemoveWhere(p => !p.active || !p.GetGlobalProjectile<ResidentProjectile>().IsResident);
+    public override void PreUpdateNPCs() => Projectiles.RemoveWhere(p => !p.active || ResidentProjectile.From(p) == null);
 
     public override void Unload()
     {
@@ -173,9 +173,9 @@ public sealed class ResidentCombatSystem : ModSystem
                         alias--;
                     foreach (Projectile p in Projectiles)
                     {
-                        if (!p.active)
+                        if (!p.active || ResidentProjectile.From(p) is not { } marker)
                             continue;
-                        bool own = p.GetGlobalProjectile<ResidentProjectile>().BelongsTo(resident);
+                        bool own = marker.BelongsTo(resident);
                         int desired = own ? VirtualOwner : alias;
                         if (p.owner == desired)
                             continue;
@@ -199,7 +199,7 @@ public sealed class ResidentCombatSystem : ModSystem
             _active = false;
             if (_aliases != null)
                 foreach (var (projectile, owner, identity) in _aliases)
-                    if (projectile.identity == identity && projectile.GetGlobalProjectile<ResidentProjectile>().IsResident)
+                    if (projectile.identity == identity && ResidentProjectile.From(projectile) != null)
                         projectile.owner = owner;
             Main.mouseX = _mouseX;
             Main.mouseY = _mouseY;
@@ -240,7 +240,7 @@ public sealed class ResidentCombatSystem : ModSystem
         if (sourceResident != null && source is EntitySource_Parent { Entity: NPC unrelated } && unrelated != sourceResident.NPC)
             return orig(source, x, y, vx, vy, type, damage, knockback, owner, ai0, ai1, ai2);
         if (sourceResident == null && source is EntitySource_Parent { Entity: Projectile parent })
-            sourceResident = parent.GetGlobalProjectile<ResidentProjectile>().Resolve();
+            sourceResident = ResidentProjectile.From(parent)?.Resolve();
         if (sourceResident == null)
             return orig(source, x, y, vx, vy, type, damage, knockback, owner, ai0, ai1, ai2);
 
@@ -276,13 +276,10 @@ public sealed class ResidentCombatSystem : ModSystem
                 return Main.maxProjectiles;
             if (weapon.AttackType != 3)
                 ItemLoader.UseItem(weapon.Item, weapon.Owner);
-            if (weapon.Summon && weapon.Item.buffType > 0)
-                weapon.Owner.AddBuff(weapon.Item.buffType, 3600, quiet: true);
             if (_shoot != null)
                 _shoot(weapon.Owner, VirtualOwner, weapon.Item, damage);
             else
                 FallbackShoot(weapon, weapon.Aim - weapon.Owner.MountedCenter, damage);
-            weapon.ApplyOwnerBuffsTo(resident.NPC);
             if (_firstShot < Main.maxProjectiles)
                 resident.NotifyWeaponUse();
             return _firstShot;
@@ -318,10 +315,10 @@ public sealed class ResidentCombatSystem : ModSystem
 
     private static bool TryResident(Projectile projectile, out ResidentNPC resident)
     {
-        ResidentProjectile marker = projectile.GetGlobalProjectile<ResidentProjectile>();
-        resident = marker.Resolve();
-        if (!marker.IsResident)
+        resident = null;
+        if (!projectile.npcProj || ResidentProjectile.From(projectile) is not { } marker)
             return false;
+        resident = marker.Resolve();
         if (resident?.CombatWeapon != null)
         {
             resident.CombatWeapon.Track(projectile);
@@ -329,6 +326,9 @@ public sealed class ResidentCombatSystem : ModSystem
         }
         return true;
     }
+
+    private static bool IsBasicShot(Projectile projectile) =>
+        projectile.type is ProjectileID.Bullet or ProjectileID.WoodenArrowFriendly;
 
     private static bool OwnerDependent(Projectile projectile, ResidentWeapon weapon) =>
         projectile.minion || projectile.sentry || weapon.Item.channel || weapon.Item.noUseGraphic || projectile.ModProjectile != null;
@@ -345,7 +345,11 @@ public sealed class ResidentCombatSystem : ModSystem
 
     private static void UpdateProjectile(On_Projectile.orig_Update orig, Projectile projectile, int index)
     {
-        if (!TryResident(projectile, out ResidentNPC resident))
+        // Terraria calls Update for every slot, even before SetDefaults.
+        // Leave the common ballistic AI to vanilla. Damage still runs under
+        // the correct owner in single player, where Terraria checks myPlayer.
+        if (!projectile.active || !projectile.npcProj || IsBasicShot(projectile) ||
+            !TryResident(projectile, out ResidentNPC resident))
         {
             orig(projectile, index);
             return;
@@ -381,7 +385,7 @@ public sealed class ResidentCombatSystem : ModSystem
     {
         // tML normally excludes town projectiles from player-specific hooks.
         // The private owner is valid while this particular resident is executing.
-        if (_currentResident != null && projectile.GetGlobalProjectile<ResidentProjectile>().BelongsTo(_currentResident))
+        if (_currentResident != null && ResidentProjectile.From(projectile)?.BelongsTo(_currentResident) == true)
         {
             player = _currentOwner;
             return true;
@@ -400,14 +404,14 @@ public sealed class ResidentCombatSystem : ModSystem
     private static void ExplodeTiles(On_Projectile.orig_ExplodeTiles orig, Projectile projectile, Vector2 compareSpot,
         int radius, int minI, int maxI, int minJ, int maxJ, bool wallSplode)
     {
-        if (!projectile.GetGlobalProjectile<ResidentProjectile>().IsResident)
+        if (ResidentProjectile.From(projectile) == null)
             orig(projectile, compareSpot, radius, minI, maxI, minJ, maxJ, wallSplode);
     }
 
     private static void DrawProjectile(On_Main.orig_DrawProj orig, Main self, int index)
     {
         Projectile projectile = Main.projectile[index];
-        if (!TryResident(projectile, out ResidentNPC resident)) { orig(self, index); return; }
+        if (IsBasicShot(projectile) || !TryResident(projectile, out ResidentNPC resident)) { orig(self, index); return; }
         if (resident?.CombatWeapon == null) return;
         using var scope = _currentResident == resident ? default(OwnerScope) : new OwnerScope(resident);
         orig(self, index);
@@ -415,7 +419,7 @@ public sealed class ResidentCombatSystem : ModSystem
 
     private static void DrawProjectileDirect(On_Main.orig_DrawProjDirect orig, Main self, Projectile projectile)
     {
-        if (!TryResident(projectile, out ResidentNPC resident)) { orig(self, projectile); return; }
+        if (IsBasicShot(projectile) || !TryResident(projectile, out ResidentNPC resident)) { orig(self, projectile); return; }
         if (resident?.CombatWeapon == null) return;
         using var scope = _currentResident == resident ? default(OwnerScope) : new OwnerScope(resident);
         orig(self, projectile);
@@ -434,7 +438,7 @@ public sealed class ResidentCombatSystem : ModSystem
             return;
         }
         if (msgType == MessageID.SyncProjectile && number >= 0 && number < Main.maxProjectiles &&
-            Main.projectile[number] is { } p && p.GetGlobalProjectile<ResidentProjectile>().IsResident && p.owner != VirtualOwner)
+            Main.projectile[number] is { npcProj: true } p && p.owner != VirtualOwner && ResidentProjectile.From(p) != null)
         {
             int previous = p.owner;
             p.owner = VirtualOwner;
@@ -496,7 +500,6 @@ public sealed class ResidentCombatSystem : ModSystem
             CombinedHooks.OnPlayerHitNPCWithItem(weapon.Owner, weapon.Item, target, in hit, dealt);
             _onHitEffects?.Invoke(weapon.Owner, weapon.Item, target.Hitbox, hit.SourceDamage, hit.Knockback,
                 target.whoAmI, hit.SourceDamage, dealt);
-            weapon.ApplyOwnerBuffsTo(_currentResident.NPC);
         }
         return dealt;
     }
