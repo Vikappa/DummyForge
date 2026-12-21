@@ -21,11 +21,9 @@ public sealed class ResidentSlotElement : ConfigElement
     private const float RowHeight = 40f;
     private const float RowSpacing = 4f;
     private const float DeleteWidth = 112f;
-    private const float EditWidth = 92f;
 
     private readonly ResidentProfile[] _shownProfiles = new ResidentProfile[ResidentWorld.Capacity];
     private readonly Dictionary<int, UITextPanel<string>> _deleteButtons = new();
-    private readonly Dictionary<int, UITextPanel<string>> _editButtons = new();
     private bool _initialized;
     private bool _showingWorld;
     private bool _showingManage;
@@ -85,31 +83,13 @@ public sealed class ResidentSlotElement : ConfigElement
             BorderColor = new Color(20, 27, 55)
         };
         row.SetPadding(0);
-        int reserved = manage ? (int)(EditWidth + DeleteWidth) + 25 : 16;
-        UIText name = MakeLabel($"#{slot + 1:D3}  {profile.Name}", 0.85f, 8, 0, reserved);
+        UIText name = MakeLabel($"#{slot + 1:D3}  {profile.Name}", 0.85f, 8, 0, manage ? DeleteWidth + 24 : 16);
         name.VAlign = 0.5f;
         row.Append(name);
 
         if (manage)
         {
-            string profileId = profile.Id;
-            UITextPanel<string> edit = new(L("EditResident"), 0.75f)
-            {
-                HAlign = 1f,
-                VAlign = 0.5f,
-                Left = StyleDimension.FromPixels(-(DeleteWidth + 9f)),
-                Width = StyleDimension.FromPixels(EditWidth),
-                Height = StyleDimension.FromPixels(28),
-                BackgroundColor = new Color(63, 82, 151) * 0.8f
-            };
-            edit.SetPadding(0);
-            edit.OnMouseOver += (_, _) => edit.BorderColor = Color.Gold;
-            edit.OnMouseOut += (_, _) => edit.BorderColor = Color.Black;
-            edit.OnLeftClick += (_, _) => StartEdit(slot, profileId);
-            row.Append(edit);
-            _editButtons.Add(slot, edit);
-
-            UITextPanel<string> second = new(L("DeleteSlot"), 0.75f)
+            UITextPanel<string> delete = new(L("DeleteSlot"), 0.75f)
             {
                 HAlign = 1f,
                 VAlign = 0.5f,
@@ -118,12 +98,13 @@ public sealed class ResidentSlotElement : ConfigElement
                 Height = StyleDimension.FromPixels(28),
                 BackgroundColor = new Color(111, 58, 68)
             };
-            second.SetPadding(0);
-            second.OnMouseOver += (_, _) => second.BorderColor = Color.Gold;
-            second.OnMouseOut += (_, _) => second.BorderColor = Color.Black;
-            second.OnLeftClick += (_, _) => Delete(slot, profileId);
-            row.Append(second);
-            _deleteButtons.Add(slot, second);
+            delete.SetPadding(0);
+            delete.OnMouseOver += (_, _) => delete.BorderColor = Color.Gold;
+            delete.OnMouseOut += (_, _) => delete.BorderColor = Color.Black;
+            string profileId = profile.Id;
+            delete.OnLeftClick += (_, _) => Delete(slot, profileId);
+            row.Append(delete);
+            _deleteButtons.Add(slot, delete);
         }
         return row;
     }
@@ -163,7 +144,6 @@ public sealed class ResidentSlotElement : ConfigElement
 
         _rows.RemoveAllChildren();
         _deleteButtons.Clear();
-        _editButtons.Clear();
         int count = 0;
         for (int slot = 0; slot < ResidentWorld.Capacity; slot++)
         {
@@ -228,25 +208,6 @@ public sealed class ResidentSlotElement : ConfigElement
         DummyForgeMod.RequestConfigReset(request, slot, profileId);
     }
 
-    // Hands a copy of the resident to the native editor. The configuration
-    // screen closes with the fullscreen editor; the resident is only
-    // overwritten in place when the editor saves.
-    private void StartEdit(int slot, string profileId)
-    {
-        if (_pending.HasValue || !CanManage)
-            return;
-        ResidentProfile profile = ResidentWorld.Get(slot);
-        if (profile == null || profile.Id != profileId)
-        {
-            SetStatus(L("SlotChanged"), Color.OrangeRed);
-            RefreshCatalog();
-            return;
-        }
-        ResidentProfile edit = profile.Clone();
-        if (!ModContent.GetInstance<ForgeInterface>().OpenConfigEdit(slot, profileId, edit))
-            SetStatus(L("EditorUnavailable"), Color.OrangeRed);
-    }
-
     private void SetStatus(string text, Color color)
     {
         if (_status.Text != text)
@@ -264,8 +225,6 @@ public sealed class ResidentSlotElement : ConfigElement
                 button.SetText(text);
             button.BackgroundColor = _pending.HasValue ? new Color(45, 50, 70) : new Color(111, 58, 68);
         }
-        foreach (var (_, button) in _editButtons)
-            button.BackgroundColor = _pending.HasValue ? new Color(45, 50, 70) : new Color(63, 82, 151) * 0.8f;
     }
 
     public override void Update(GameTime gameTime)

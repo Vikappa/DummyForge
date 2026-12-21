@@ -1,3 +1,9 @@
+DummyForge 1.0.16
+
+- New: edit a resident by interacting with it in the world. A "Modifica" (Edit) button appears beside its dialogue in the chat window (host only).
+- The editor is the same one used at first creation — outfit drag & drop, strength bar, appearance, name and dialogue — and saving updates the resident in place, keeping its slot, house and catalog position.
+- Mod Configuration is delete-only again; the in-world button replaces the former "Edit" entry.
+
 DummyForge 1.0.15
 
 - Character creation: the strength bar no longer shows numeric life, defense and attack values. Its ends carry localized "weak" and "strong" hints instead.

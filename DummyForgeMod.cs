@@ -13,7 +13,7 @@ namespace DummyForge;
 
 public sealed class DummyForgeMod : Mod
 {
-    private enum Packet : byte { Create, Reset, Slot, Result, Snapshot, ConfigReset, ConfigResult, ConfigEdit }
+    private enum Packet : byte { Create, Reset, Slot, Result, Snapshot, ConfigReset, ConfigResult, Edit }
 
     public override void Load()
     {
@@ -83,25 +83,18 @@ public sealed class DummyForgeMod : Mod
         packet.Send();
     }
 
-    internal static void RequestConfigEdit(uint request, int slot, string id, ResidentProfile profile)
+    // Saves an in-place edit of an existing resident. Started from the resident
+    // chat ("Modifica"), it mirrors RequestCreate: the result comes back through
+    // the Result packet and ForgeInterface.OnResult.
+    internal static void RequestEdit(uint request, int slot, string id, ResidentProfile profile)
     {
-        if (Main.gameMenu || !Main.LocalPlayer.active)
-        {
-            ResidentConfig.RecordResult(request, ForgeResult.WorldRequired, slot);
-            return;
-        }
-        if (!ResidentWorld.CanManage(Main.LocalPlayer))
-        {
-            ResidentConfig.RecordResult(request, ForgeResult.NotHost, slot);
-            return;
-        }
         if (Main.netMode == NetmodeID.SinglePlayer)
         {
             ForgeResult result = ResidentWorld.EditSlot(Main.LocalPlayer, slot, id, profile);
-            ResidentConfig.RecordResult(request, result, slot);
+            ModContent.GetInstance<ForgeInterface>().OnResult(request, result, slot);
             return;
         }
-        ModPacket packet = NewPacket(Packet.ConfigEdit);
+        ModPacket packet = NewPacket(Packet.Edit);
         packet.Write(request);
         packet.Write((ushort)slot);
         packet.Write(id);
@@ -173,7 +166,7 @@ public sealed class DummyForgeMod : Mod
                     SendResult(whoAmI, request, result, slot, Packet.ConfigResult);
                 });
             }
-            else if (kind == Packet.ConfigEdit)
+            else if (kind == Packet.Edit)
             {
                 uint request = reader.ReadUInt32();
                 int slot = reader.ReadUInt16();
@@ -182,7 +175,7 @@ public sealed class DummyForgeMod : Mod
                 Main.QueueMainThreadAction(() =>
                 {
                     ForgeResult result = ResidentWorld.EditSlot(Main.player[whoAmI], slot, id, profile);
-                    SendResult(whoAmI, request, result, slot, Packet.ConfigResult);
+                    SendResult(whoAmI, request, result, slot);
                 });
             }
         }

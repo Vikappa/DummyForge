@@ -18,7 +18,7 @@ Mods: {
 
 				SlotManager: {
 					Label: Slot degli abitanti
-					Tooltip: Consulta gli abitanti del mondo. Chi ospita può modificarli o liberare gli slot.
+					Tooltip: Consulta gli abitanti del mondo. Chi ospita può liberare gli slot. Per modificare un abitante, interagisci con esso nel mondo.
 				}
 			}
 		}
@@ -44,6 +44,7 @@ Mods: {
 			Weapon: Arma
 			Optional: Facoltativa
 			Create: Crea
+			Continue: Continua
 			Dialogue: Dialogo
 			DialoguePlaceholder: Inserisci un dialogo (facoltativo)
 			Back: Indietro

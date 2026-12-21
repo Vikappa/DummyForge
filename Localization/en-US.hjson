@@ -18,7 +18,7 @@ Mods: {
 
 				SlotManager: {
 					Label: Resident slots
-					Tooltip: Browse the world's residents. The host can edit them or free slots.
+					Tooltip: Browse the world's residents. The host can free slots; to edit a resident, interact with it in the world.
 				}
 			}
 		}
@@ -44,6 +44,7 @@ Mods: {
 			Weapon: Weapon
 			Optional: Optional
 			Create: Create
+			Continue: Continue
 			Dialogue: Dialogue
 			DialoguePlaceholder: Enter a greeting (optional)
 			Back: Back

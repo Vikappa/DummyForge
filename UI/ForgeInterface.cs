@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using DummyForge.Config;
 using DummyForge.Content.Tiles;
 using DummyForge.Systems;
 using Microsoft.Xna.Framework;
@@ -47,20 +46,15 @@ public sealed class ForgeInterface : ModSystem
     private bool _error;
     private readonly Item[] _vanityDisplay = new Item[13];
 
-    // Configuration-driven edit: the native editor runs over a copy of an
-    // existing resident. Saving overwrites the slot in place (same index,
-    // NPC and house); cancelling drops the copy.
-    private bool _configEditOpen;
-    private int _configEditSlot = -1;
-    private string _configEditId = "";
-    private ResidentProfile _configEditProfile;
-    private uint _configEditRequest;
-    private uint _configEditSince;
+    // In-place edit of an existing resident, started from the resident's chat
+    // ("Modifica"). _editSlot >= 0 means the wardrobe/designer flow edits that
+    // slot instead of creating a new one; the draft is a copy of the profile and
+    // saving overwrites the slot in place (same index, NPC and house).
+    private int _editSlot = -1;
+    private string _editId = "";
 
     public void Toggle(Point16 origin)
     {
-        if (_configEditOpen)
-            return;
         if (_open && _origin == origin)
         {
             Close();
@@ -84,6 +78,34 @@ public sealed class ForgeInterface : ModSystem
         SoundEngine.PlaySound(SoundID.MenuOpen);
     }
 
+    // Opens the in-place edit flow for an existing resident, started from the
+    // resident's chat button. The wardrobe and designer screens run exactly like
+    // creation, pre-filled with a copy of the profile; saving overwrites the slot.
+    internal void OpenEdit(int slot)
+    {
+        if (!ResidentWorld.CanManage(Main.LocalPlayer))
+            return;
+        ResidentProfile profile = ResidentWorld.Get(slot);
+        if (profile == null)
+            return;
+
+        Close();
+        _editSlot = slot;
+        _editId = profile.Id;
+        _open = true;
+        _screen = Screen.Wardrobe;
+        _draft = profile.Clone();
+        for (int i = 0; i < _vanityDisplay.Length; i++)
+            _vanityDisplay[i] = new Item();
+        _page = 0;
+        _confirmSlot = -1;
+        Main.LocalPlayer.chest = -1;
+        Main.LocalPlayer.SetTalkNPC(-1);
+        Main.npcChatText = "";
+        Main.playerInventory = true;
+        SoundEngine.PlaySound(SoundID.MenuOpen);
+    }
+
     public void Close()
     {
         _editor?.Close();
@@ -94,20 +116,19 @@ public sealed class ForgeInterface : ModSystem
         _confirmSlot = -1;
         _draft = null;
         _status = "";
-        CloseConfigEdit();
+        _editSlot = -1;
+        _editId = "";
     }
 
     public override void UpdateUI(GameTime gameTime)
     {
-        if (_configEditOpen)
-        {
-            UpdateConfigEdit(gameTime);
-            return;
-        }
         if (!_open)
             return;
+        // Editing a resident from its chat does not require standing at a forge;
+        // creation does.
+        bool forgeOk = _editSlot >= 0 || ForgeTile.CanUse(Main.LocalPlayer, _origin);
         if (Main.gameMenu || !ResidentWorld.CanManage(Main.LocalPlayer) || Main.LocalPlayer.chest != -1 || Main.LocalPlayer.talkNPC != -1 ||
-            !ForgeTile.CanUse(Main.LocalPlayer, _origin) || (_screen != Screen.Designer && !Main.playerInventory))
+            !forgeOk || (_screen != Screen.Designer && !Main.playerInventory))
         {
             Close();
             return;
@@ -132,7 +153,7 @@ public sealed class ForgeInterface : ModSystem
 
     public override void PostUpdateInput()
     {
-        if ((_configEditOpen || (_open && _screen == Screen.Designer)) && _editor?.IsTyping == true)
+        if (_open && _screen == Screen.Designer && _editor?.IsTyping == true)
             PlayerInput.WritingText = true;
     }
 
@@ -141,7 +162,12 @@ public sealed class ForgeInterface : ModSystem
         _status = "";
         try
         {
-            _editor = new NativeResidentEditor(_draft, BackFromEditor, ConfirmResident);
+            // Editing an existing resident confirms with "Save"; creation uses the
+            // native "Create" label.
+            LocalizedText confirmLabel = _editSlot >= 0
+                ? Language.GetText("Mods.DummyForge.UI.SaveResident")
+                : null;
+            _editor = new NativeResidentEditor(_draft, BackFromEditor, ConfirmResident, confirmLabel);
         }
         catch (Exception ex)
         {
@@ -173,112 +199,10 @@ public sealed class ForgeInterface : ModSystem
             SetStatus("MissingName", true);
             return;
         }
-        DummyForgeMod.RequestCreate(BeginRequest(), _origin, _draft);
-    }
-
-    // Opens the native editor over a copy of an existing resident, started from
-    // the mod configuration catalog. The fullscreen editor replaces the
-    // configuration screen; the copy is only written back when saved.
-    internal bool OpenConfigEdit(int slot, string id, ResidentProfile profile)
-    {
-        if (_configEditOpen || _open || !ResidentWorld.CanManage(Main.LocalPlayer))
-            return false;
-        try
-        {
-            _editor = new NativeResidentEditor(profile, BackFromConfigEdit, ConfirmConfigEdit,
-                Language.GetText("Mods.DummyForge.UI.SaveResident"));
-        }
-        catch (Exception ex)
-        {
-            // Same degradation as the forge editor: a restructuring game update
-            // must not throw while opening.
-            _editor = null;
-            System.Diagnostics.Debug.WriteLine("DummyForge: native editor unavailable: " + ex);
-            return false;
-        }
-        _configEditOpen = true;
-        _configEditSlot = slot;
-        _configEditId = id;
-        _configEditProfile = profile;
-        _configEditRequest = 0;
-        _status = "";
-        _error = false;
-        Main.playerInventory = false;
-        if (Main.InGameUI.IsVisible)
-            Main.InGameUI.SetState(null);
-        SoundEngine.PlaySound(SoundID.MenuOpen);
-        return true;
-    }
-
-    private void UpdateConfigEdit(GameTime gameTime)
-    {
-        if (Main.gameMenu || !ResidentWorld.CanManage(Main.LocalPlayer) ||
-            Main.LocalPlayer.chest != -1 || Main.LocalPlayer.talkNPC != -1)
-        {
-            CloseConfigEdit();
-            return;
-        }
-        if (_configEditRequest != 0)
-        {
-            if (ResidentConfig.LastResult is { } result && result.Request == _configEditRequest)
-            {
-                _configEditRequest = 0;
-                if (result.Result == ForgeResult.Edited)
-                {
-                    CloseConfigEdit();
-                    Main.NewText(L("Edited"), Accent);
-                    SoundEngine.PlaySound(SoundID.ResearchComplete);
-                    return;
-                }
-                SetStatus(result.Result.ToString(), true);
-            }
-            else if (unchecked(Main.GameUpdateCount - _configEditSince) > 600u)
-            {
-                _configEditRequest = 0;
-                SetStatus("Timeout", true);
-            }
-        }
-        Main.LocalPlayer.mouseInterface = true;
-        PlayerInput.LockVanillaMouseScroll("DummyForge");
-        _editor?.Update(gameTime, _configEditRequest != 0);
-    }
-
-    private void BackFromConfigEdit()
-    {
-        if (_configEditRequest != 0)
-            return;
-        CloseConfigEdit();
-    }
-
-    private void ConfirmConfigEdit()
-    {
-        if (_configEditRequest != 0 || _configEditProfile == null)
-            return;
-        if (string.IsNullOrWhiteSpace(_configEditProfile.Name))
-        {
-            SetStatus("MissingName", true);
-            return;
-        }
-        _configEditRequest = ++_requestSerial;
-        _configEditSince = Main.GameUpdateCount;
-        _status = "";
-        _error = false;
-        DummyForgeMod.RequestConfigEdit(_configEditRequest, _configEditSlot, _configEditId, _configEditProfile);
-    }
-
-    private void CloseConfigEdit()
-    {
-        if (!_configEditOpen)
-            return;
-        _editor?.Close();
-        _editor = null;
-        _configEditOpen = false;
-        _configEditSlot = -1;
-        _configEditId = "";
-        _configEditProfile = null;
-        _configEditRequest = 0;
-        _status = "";
-        _error = false;
+        if (_editSlot >= 0)
+            DummyForgeMod.RequestEdit(BeginRequest(), _editSlot, _editId, _draft);
+        else
+            DummyForgeMod.RequestCreate(BeginRequest(), _origin, _draft);
     }
 
     public override void ModifyInterfaceLayers(List<GameInterfaceLayer> layers)
@@ -301,12 +225,6 @@ public sealed class ForgeInterface : ModSystem
 
     private bool Draw()
     {
-        if (_configEditOpen)
-        {
-            _editor?.Draw(Main.spriteBatch, _configEditRequest != 0, _status, _error);
-            return true;
-        }
-
         if (!_open || _draft == null)
             return true;
 
@@ -381,11 +299,15 @@ public sealed class ForgeInterface : ModSystem
         DrawStats(batch, new Rectangle(x, y + 319, panel.Width - 32, 54));
 
         DrawStatus(batch, panel.X + 16, panel.Bottom - 77, panel.Width - 32);
-        if (Button(batch, new Rectangle(x, panel.Bottom - 45, 222, 32), L("Create"), true, ResidentWorld.Used < ResidentWorld.Capacity))
+        bool editing = _editSlot >= 0;
+        if (Button(batch, new Rectangle(x, panel.Bottom - 45, 222, 32),
+            L(editing ? "Continue" : "Create"), true, editing || ResidentWorld.Used < ResidentWorld.Capacity))
         {
             OpenEditor();
         }
-        if (Button(batch, new Rectangle(x + 232, panel.Bottom - 45, 225, 32),
+        // The residents browser is a forge management screen; it is not part of the
+        // in-place edit flow started from a resident's chat.
+        if (!editing && Button(batch, new Rectangle(x + 232, panel.Bottom - 45, 225, 32),
             $"{L("Residents")}  {ResidentWorld.Used}/{ResidentWorld.Capacity}"))
         {
             _screen = Screen.Residents;
@@ -587,6 +509,14 @@ public sealed class ForgeInterface : ModSystem
         }
         if (result == ForgeResult.Reset)
             SoundEngine.PlaySound(SoundID.MenuTick);
+        if (result == ForgeResult.Edited)
+        {
+            // The in-place edit started from the resident's chat is complete; the
+            // NPC already picked up the new profile through the slot broadcast.
+            Close();
+            Main.NewText(L("Edited"), Accent);
+            SoundEngine.PlaySound(SoundID.ResearchComplete);
+        }
     }
 
     private void SetStatus(string key, bool error)

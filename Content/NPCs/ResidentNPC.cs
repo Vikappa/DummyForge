@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using DummyForge.Systems;
+using DummyForge.UI;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
@@ -109,6 +110,35 @@ public sealed class ResidentNPC : ModNPC
     public override List<string> SetNPCNameList() => new() { Profile?.Name ?? $"{DisplayName.Value} {_slot + 1:D2}" };
     public override string GetChat() => string.IsNullOrWhiteSpace(Profile?.Dialogue)
         ? Language.GetTextValue("Mods.DummyForge.DefaultDialogue") : Profile.Dialogue;
+
+    // Host-only "Modifica" option shown beside the resident's dialogue in the
+    // native chat window. It opens the same wardrobe/designer flow used for the
+    // first creation, pre-filled with this resident; saving overwrites the slot
+    // in place. Guests only see the dialogue.
+    public override void SetChatButtons(ref string button, ref string button2)
+    {
+        if (ResidentWorld.CanManage(Main.LocalPlayer))
+        {
+            button = Language.GetTextValue("Mods.DummyForge.UI.EditResident");
+            button2 = "";
+        }
+    }
+
+    public override void OnChatButtonClicked(bool firstButton, ref string shopName)
+    {
+        if (!firstButton)
+            return;
+        int slot = _slot;
+        // The vanilla click handler keeps reading talkNPC after this callback
+        // returns, so close the chat and open the editor on a later main-thread
+        // action instead of mutating the chat state re-entrantly.
+        Main.QueueMainThreadAction(() =>
+        {
+            Main.LocalPlayer.SetTalkNPC(-1);
+            Main.npcChatText = "";
+            ModContent.GetInstance<ForgeInterface>().OpenEdit(slot);
+        });
+    }
 
     private void EnsureCombatProfile()
     {
