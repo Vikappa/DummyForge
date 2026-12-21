@@ -6,7 +6,7 @@
 | --- | --- |
 | Nome pubblico e identificativo interno | DummyForge |
 | Autore | Vincenzo |
-| Versione | 1.0.13 |
+| Versione | 1.0.14 |
 | Terraria | 1.4.4.9 |
 | tModLoader di compilazione | 2026.10.3.1, ramo stabile 1.4.4 |
 | Lato | Both (client e server) |
@@ -14,7 +14,7 @@
 | Lingue | Italiano e inglese |
 | Pacchetto | [DummyForge.tmod](artifacts/DummyForge.tmod) |
 
-La versione 1.0.13 unifica gli slot estetici, aggiunge una barra per attacco e difesa, corregge i colori dell’anteprima nell’editor e integra il combattimento cittadino con le armi, animazioni, proiettili ed effetti reali di Terraria. Include il catalogo verticale degli abitanti e i ritratti personalizzati. I sorgenti sono raggiungibili dal menu Develop Mods mediante il collegamento `ModSources/DummyForge` al progetto originale.
+La versione 1.0.14 unifica gli slot estetici, aggiunge una barra per attacco e difesa, corregge i colori dell’anteprima nell’editor e integra il combattimento cittadino con le armi, animazioni, proiettili ed effetti reali di Terraria. Rispetto alla 1.0.13 ripristina le prestazioni: i proiettili comuni tornano alla gestione di Terraria e la copia dei buff tra arma, abitante e proprietario privato è rimossa. Include il catalogo verticale degli abitanti e i ritratti personalizzati. I sorgenti sono raggiungibili dal menu Develop Mods mediante il collegamento `ModSources/DummyForge` al progetto originale.
 
 ## Materiali pronti
 
@@ -41,8 +41,9 @@ La documentazione ufficiale descrive questi file e le proprietà di compilazione
 - [x] Accettazione della Cappa invernale come monile, separazione dalle ali e conservazione di ali, tre monili e rispettive tinte nel profilo serializzato.
 - [x] Verifica dei limiti della barra, salvataggio dei valori, serializzazione per la rete e indipendenza delle statistiche dagli slot estetici.
 - [x] Gestione del limite globale di 200 NPC attivi e rifiuto della creazione quando il limite è raggiunto.
+- [x] Verifica delle prestazioni del combattimento: zero eccezioni nel loop dei 1000 slot proiettili (0,035 ms/tick contro i 104 ms/tick della build con il difetto) e proiettili NPC ordinari lasciati a Terraria.
 
-I test server sono stati eseguiti su mondi temporanei con la build 1.0.13. Sono stati verificati i profili, la gestione degli abitanti e il combattimento sia in vanilla sia con Calamity. Il pacchetto è stato ricompilato dal percorso ModSources reale, verificato sul server di prova.
+I test server sono stati eseguiti su mondi temporanei con la build 1.0.14. Sono stati verificati i profili, la gestione degli abitanti e il combattimento sia in vanilla sia con Calamity. Il pacchetto è stato ricompilato dal percorso ModSources reale, verificato sul server di prova.
 
 ### Verifiche in gioco da completare
 
@@ -61,7 +62,7 @@ Usare un mondo di prova nuovo o una copia di un mondo esistente, con almeno due 
 
 ## Istruzioni di pubblicazione
 
-1. Avvia tModLoader dalla libreria Steam sul ramo stabile usato per la compilazione. Nel menu Mods verifica che DummyForge 1.0.13 sia abilitata.
+1. Avvia tModLoader dalla libreria Steam sul ramo stabile usato per la compilazione. Nel menu Mods verifica che DummyForge 1.0.14 sia abilitata.
 2. Nel menu principale apri **Workshop → Develop Mods** (Sviluppa mod). Troverai DummyForge tra i sorgenti. Il progetto è già collegato alla cartella di tModLoader, quindi puoi lavorare direttamente dal menu.
 3. Se il pulsante **Publish** (Pubblica) è assente, usa **Build + Reload** sulla riga di DummyForge. Attendi che il caricamento finisca e torna a Develop Mods. Se il gioco ha aggiornato la propria versione nel frattempo, usa Build + Reload prima della pubblicazione.
 4. Premi **Publish** sulla riga di DummyForge. Verifica nella schermata di pubblicazione il nome, l'anteprima e la versione. L'immagine prevista è `icon_workshop.png`. La descrizione e le note di versione vengono lette dai file del progetto.

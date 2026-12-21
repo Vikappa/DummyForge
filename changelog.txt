@@ -1,3 +1,8 @@
+DummyForge 1.0.14
+
+- Fixed frame drops: residents no longer touch empty projectile slots every tick, and common projectiles are processed by Terraria again.
+- Removed the extra buff copying between weapon, resident and private owner. Terraria and Calamity buff rules apply unchanged; summon weapons keep only their internal activation state.
+
 DummyForge 1.0.13
 
 - Combined armor and vanity into three appearance-only slots. A single slider sets base attack (8–50) and defense (15–27) with 250 base life.
