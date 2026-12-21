@@ -1,0 +1,76 @@
+Mods: {
+	DummyForge: {
+		Resident: Abitante
+		DefaultDialogue: Ciao! Mi piace vivere qui.
+
+		Items: {
+			ForgeItem: {
+				DisplayName: DummyForge
+				Tooltip: Clic destro per creare e gestire gli abitanti
+			}
+		}
+
+		Tiles.ForgeTile.MapEntry: DummyForge
+
+		Configs: {
+			ResidentConfig: {
+				DisplayName: Catalogo abitanti
+
+				SlotManager: {
+					Label: Slot degli abitanti
+					Tooltip: Consulta gli abitanti del mondo. Chi ospita può liberare gli slot.
+				}
+			}
+		}
+
+		UI: {
+			Wardrobe: DummyForge - Equipaggiamento
+			Designer: Crea abitante
+			Residents: Abitanti
+			Close: Chiudi
+			CopyHelp: Seleziona un oggetto nell'inventario e clicca sullo slot.
+			RemoveHelp: Clic destro per svuotare lo slot. Gli oggetti restano tuoi.
+			Head: Testa
+			Body: Torso
+			Legs: Gambe
+			Armor: Armatura
+			Vanity: Estetica
+			AllOptional: Tutti gli slot sono facoltativi.
+			Dyes: Tinte
+			Wings: Ali
+			Trinket: Trinket
+			Weapon: Arma
+			Optional: Facoltativa
+			Create: Crea
+			Dialogue: Dialogo
+			DialoguePlaceholder: Inserisci un dialogo (facoltativo)
+			Back: Indietro
+			Working: Attendi...
+			Occupied: slot occupati
+			Free: Slot libero
+			ManageResidents: Gestione abitanti
+			ResidentCatalog: Catalogo abitanti
+			ReadOnlyCatalog: Catalogo in sola lettura
+			NotHost: Solo chi ospita il mondo può gestire gli abitanti.
+			SlotDeleted: Abitante eliminato.
+			DeleteSlot: Elimina slot
+			NoResidents: Nessun abitante creato.
+			WorldRequired: Entra in un mondo per gestire gli abitanti.
+			Reset: Resetta
+			ConfirmReset: Conferma
+			ResetWarning: Conferma ancora per rimuovere definitivamente l'abitante.
+			Created: Abitante creato e trasferito in una casa libera.
+			Full: Tutti i 150 slot sono occupati. Resetta un abitante.
+			NoHouse: Nessuna abitazione libera e valida trovata.
+			NoNpcCapacity: Il mondo ha raggiunto il limite di 200 NPC attivi di Terraria. Gli abitanti condividono lo stesso limite con PNG vanilla, nemici, pet e NPC delle altre mod. Libera degli slot NPC e riprova.
+			InvalidProfile: Uno degli oggetti selezionati non è compatibile.
+			MissingName: Inserisci un nome per l'abitante.
+			OutOfRange: Avvicinati alla forgia.
+			SlotChanged: Lo slot è cambiato. Riprova.
+			Busy: Attendi un momento e riprova.
+			Timeout: Il server non ha risposto. Verifica gli abitanti.
+			WrongItem: Questo oggetto non è compatibile con lo slot.
+			EditorUnavailable: L'editor dei personaggi non è disponibile in questa versione del gioco.
+		}
+	}
+}

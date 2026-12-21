@@ -1,0 +1,76 @@
+Mods: {
+	DummyForge: {
+		Resident: Resident
+		DefaultDialogue: Hello! It's nice to live here.
+
+		Items: {
+			ForgeItem: {
+				DisplayName: DummyForge
+				Tooltip: Right-click to create and manage residents
+			}
+		}
+
+		Tiles.ForgeTile.MapEntry: DummyForge
+
+		Configs: {
+			ResidentConfig: {
+				DisplayName: Resident catalog
+
+				SlotManager: {
+					Label: Resident slots
+					Tooltip: Browse the world's residents. The host can free slots.
+				}
+			}
+		}
+
+		UI: {
+			Wardrobe: DummyForge - Outfit
+			Designer: Create resident
+			Residents: Residents
+			Close: Close
+			CopyHelp: Select an item in the inventory and click a slot to copy it.
+			RemoveHelp: Right-click a slot to clear it. Your items are kept.
+			Head: Head
+			Body: Torso
+			Legs: Legs
+			Armor: Armor
+			Vanity: Vanity
+			AllOptional: All equipment slots are optional.
+			Dyes: Dyes
+			Wings: Wings
+			Trinket: Trinket
+			Weapon: Weapon
+			Optional: Optional
+			Create: Create
+			Dialogue: Dialogue
+			DialoguePlaceholder: Enter a greeting (optional)
+			Back: Back
+			Working: Please wait...
+			Occupied: slots occupied
+			Free: Free slot
+			ManageResidents: Manage residents
+			ResidentCatalog: Resident catalog
+			ReadOnlyCatalog: Read-only catalog
+			NotHost: Only the world host can manage residents.
+			SlotDeleted: Resident removed.
+			DeleteSlot: Delete slot
+			NoResidents: No residents created.
+			WorldRequired: Enter a world to manage residents.
+			Reset: Reset
+			ConfirmReset: Confirm
+			ResetWarning: Confirm again to permanently remove this resident.
+			Created: Resident created and moved into a vacant house.
+			Full: All 150 slots are occupied. Reset a resident first.
+			NoHouse: No suitable vacant house was found.
+			NoNpcCapacity: The world has reached Terraria's limit of 200 active NPCs. Residents share it with vanilla NPCs, enemies, pets and NPCs from other mods. Free up some NPC slots and try again.
+			InvalidProfile: One of the selected items is incompatible.
+			MissingName: Enter a name for the resident.
+			OutOfRange: Move closer to the forge.
+			SlotChanged: This slot has changed. Try again.
+			Busy: Wait a moment and try again.
+			Timeout: Server reply timed out. Check the resident list.
+			WrongItem: This item cannot be equipped in that slot.
+			EditorUnavailable: The character editor is unavailable in this game version.
+		}
+	}
+}

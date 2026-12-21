@@ -1,0 +1,16 @@
+DummyForge 1.0.12
+
+- Mod Configuration displays the residents in one vertically scrollable catalog, with host-only reset buttons beside each resident.
+
+DummyForge 1.0.11
+
+- Personalized resident portraits in the housing menu, housing markers and map. Portraits use the resident's saved hair, facial features, headgear and selected dyes.
+
+DummyForge 1.0.10 - First public release candidate
+
+- 150 resident slots with world-specific persistence and housing.
+- Native character creation interface with custom names and greetings.
+- Optional armor, vanity outfits, manual dyes, cosmetic wings and three trinkets with individual dyes, and defensive weapons.
+- Host-only creation and slot management, with a read-only multiplayer catalog for guests.
+- English and Italian localization.
+- Workshop artwork and release metadata.

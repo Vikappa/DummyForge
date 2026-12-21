@@ -1,0 +1,92 @@
+# DummyForge — pubblicazione su Steam Workshop
+
+## Versione pronta per la verifica finale
+
+| Voce | Valore |
+| --- | --- |
+| Nome pubblico e identificativo interno | DummyForge |
+| Autore | Vincenzo |
+| Versione | 1.0.12 |
+| Terraria | 1.4.4.9 |
+| tModLoader di compilazione | 2026.10.3.1, ramo stabile 1.4.4 |
+| Lato | Both (client e server) |
+| Dipendenze obbligatorie | Nessuna |
+| Lingue | Italiano e inglese |
+| Pacchetto | [DummyForge.tmod](artifacts/DummyForge.tmod) |
+
+La versione 1.0.12 aggiunge il catalogo verticale degli abitanti in Mod Configuration e include i ritratti personalizzati introdotti nella 1.0.11. Il pacchetto è già installato nella cartella Mods di tModLoader sul computer di sviluppo. I sorgenti sono raggiungibili dal menu Develop Mods mediante il collegamento `ModSources/DummyForge` al progetto originale.
+
+## Materiali pronti
+
+- [ ] Verificare che il nome autore **Vincenzo** sia quello da mostrare pubblicamente.
+- [ ] Confermare di avere i diritti per pubblicare le texture, l'icona e gli altri materiali della mod.
+- [x] [build.txt](build.txt) con identificativo, versione e supporto client/server.
+- [x] [description.txt](description.txt) per il menu delle mod in gioco.
+- [x] [description_workshop.txt](description_workshop.txt) con descrizione in inglese e italiano, formattata per Steam.
+- [x] [icon.png](icon.png) (80 × 80), [icon_small.png](icon_small.png) (30 × 30) e [icon_workshop.png](icon_workshop.png) (480 × 480), con manichino e forgia.
+- [x] [changelog.txt](changelog.txt) con le note del primo rilascio.
+- [x] Pacchetto compilato e verificato. L'archivio contiene 13 voci, incluse le risorse e le localizzazioni. I file dei test temporanei e i salvataggi sono esclusi.
+
+La documentazione ufficiale descrive questi file e le proprietà di compilazione. [Guida tModLoader](https://github.com/tModLoader/tModLoader/wiki/Basic-tModLoader-Modding-Guide), [riferimento build.txt](https://github.com/tModLoader/tModLoader/wiki/build.txt).
+
+## Checklist tecnica
+
+### Verifiche svolte
+
+- [x] Compilazione per tModLoader 2026.10.3.1 con zero errori. Sono presenti due avvisi CS1701 relativi a Newtonsoft.Json già osservati nelle compilazioni precedenti.
+- [x] Integrità dell'archivio e decompressione di tutte le voci.
+- [x] Caricamento su server dedicato di prova e lettura di un mondo copiato con NPC, abitazioni e forgia già salvati.
+- [x] Registrazione dei 150 tipi di abitante e delle rispettive icone per la gestione delle case.
+- [x] Accesso dell'host, rifiuto della creazione e di entrambe le forme di reset da parte di un ospite simulato, eliminazione da parte dell'host e riutilizzo dello slot liberato.
+- [x] Accettazione della Cappa invernale come monile, separazione dalle ali e conservazione di ali, tre monili e rispettive tinte nel profilo serializzato.
+- [x] Lettura dei profili precedenti senza i nuovi accessori e migrazione delle vecchie chiavi di abbigliamento.
+- [x] Gestione del limite globale di 200 NPC attivi e rifiuto della creazione quando il limite è raggiunto.
+
+I test server sono stati eseguiti su un mondo temporaneo con la build 1.0.12, con 46 verifiche riuscite e zero fallimenti. Il pacchetto è stato ricompilato dal percorso ModSources reale, verificato sul server di prova e installato nella cartella Mods.
+
+### Verifiche in gioco da completare
+
+Usare un mondo di prova nuovo o una copia di un mondo esistente, con almeno due case valide e libere. Questi controlli richiedono il client grafico e, per il multiplayer, un secondo giocatore.
+
+- [ ] Creare la forgia alla Hellforge usando 10 Anime della luce, 10 Anime della notte e un Manichino.
+- [ ] Aprire il pannello, creare un NPC senza equipaggiamento e uno con abiti estetici, armatura, ali, tre monili e tinte individuali. Controllare nomi e dialoghi nell'editor.
+- [ ] Verificare il colore originale di un completo vanilla e di un completo di altre mod senza alcuna tinta. Aggiungere una tinta e confrontare il risultato. Controllare Cappa invernale e ali nell'anteprima e nel mondo.
+- [ ] Provare con Calamity, Thorium e Fancy Lighting attive, prestando attenzione a texture, shader e accessori provenienti dai loro cataloghi.
+- [ ] Verificare che un NPC armato si difenda, che armatura e aspetto siano indipendenti e che ali e monili abbiano funzione estetica.
+- [ ] Verificare i ritratti personalizzati nel menu delle abitazioni e sulla mappa. Creare due abitanti con capelli o copricapi diversi, poi resettare e riutilizzare uno slot.
+- [ ] Salvare, uscire e rientrare per controllare nomi, dialoghi, abiti, tinte, armi, accessori e case. Aprire un secondo mondo e verificare che abbia il proprio catalogo.
+- [ ] Provare il caso senza case disponibili. Scorrere il catalogo verticale nella configurazione della mod e resettare uno slot dalla relativa riga. Verificare che la casa torni disponibile.
+- [ ] Avviare Host & Play con un amico. Controllare che l'host possa creare e resettare, mentre l'ospite vede il catalogo in sola lettura e non può utilizzare la forgia. Confrontare aspetto e dialoghi sui due client, anche dopo riconnessione.
+- [ ] Controllare che la UI sia leggibile in italiano e inglese e con la scala dell'interfaccia usata durante il gioco.
+
+## Istruzioni di pubblicazione
+
+1. Avvia tModLoader dalla libreria Steam sul ramo stabile usato per la compilazione. Nel menu Mods verifica che DummyForge 1.0.12 sia abilitata.
+2. Nel menu principale apri **Workshop → Develop Mods** (Sviluppa mod). Troverai DummyForge tra i sorgenti. Il progetto è già collegato alla cartella di tModLoader, quindi puoi lavorare direttamente dal menu.
+3. Se il pulsante **Publish** (Pubblica) è assente, usa **Build + Reload** sulla riga di DummyForge. Attendi che il caricamento finisca e torna a Develop Mods. Se il gioco ha aggiornato la propria versione nel frattempo, usa Build + Reload prima della pubblicazione.
+4. Premi **Publish** sulla riga di DummyForge. Verifica nella schermata di pubblicazione il nome, l'anteprima e la versione. L'immagine prevista è `icon_workshop.png`. La descrizione e le note di versione vengono lette dai file del progetto.
+5. Seleziona i tag **New Content**, **English** e **Italian** (i tag linguistici possono essere selezionati automaticamente). Scegli la visibilità desiderata. **Friends Only** permette una prima prova condivisa con gli amici prima di rendere la pagina pubblica.
+6. Leggi e accetta, se richiesto, le condizioni del Workshop e le regole specifiche di tModLoader dal tuo account Steam. Conferma la pubblicazione e attendi l'esito dell'upload. [Regole tModLoader su Steam](https://store.steampowered.com/workshopeula/1281930/).
+7. Apri la [sezione Workshop di tModLoader](https://steamcommunity.com/app/1281930/workshop/), poi i tuoi contenuti pubblicati. Controlla che l'articolo DummyForge abbia descrizione, icona e tag corretti. Conserva l'URL della pagina, necessario per ritrovare lo stesso articolo negli aggiornamenti.
+8. Aggiungi schermate reali di gioco del pannello della forgia, dell'editor e di un villaggio con abitanti. Conclusi i test con gli amici, imposta la visibilità **Public** dalla pagina del Workshop quando vuoi rendere disponibile la mod a tutti.
+
+### Controllo dopo l'upload
+
+- [ ] Pubblicazione riuscita dal proprio account Steam e nome interno accettato dal Workshop.
+- [ ] Pagina leggibile con icona, descrizione, versione, changelog e tag corretti.
+- [ ] Sottoscrizione da un altro account o da un'installazione di prova funzionante. Controllare la versione scaricata dal Workshop, senza affidarsi alla copia locale di sviluppo.
+- [ ] Prova Host & Play con la stessa versione scaricata da entrambi i giocatori.
+- [ ] Screenshot aggiunti e visibilità pubblica impostata quando desiderato.
+- [ ] Abilitati gli eventuali contatti per segnalazioni e salvato il link del Workshop.
+
+## Aggiornamenti successivi
+
+1. Modifica i sorgenti nel progetto mantenendo il nome interno DummyForge, così gli abitanti già salvati conservano l'associazione con la mod.
+2. Incrementa `version` in `build.txt` (per esempio da 1.0.12 a 1.0.13) e aggiorna `changelog.txt` con le novità effettive.
+3. Ripeti le verifiche di compilazione, caricamento e compatibilità dei salvataggi. Conserva una copia del pacchetto precedente e dei mondi di test.
+4. Da Develop Mods usa **Build + Reload**, quindi **Publish** con lo stesso account proprietario. Verifica che la pubblicazione aggiorni l'articolo Workshop esistente.
+5. Attendi che l'aggiornamento sia disponibile per gli iscritti e verifica il numero di versione su client e server.
+
+## Se la pubblicazione non riesce
+
+Se DummyForge non compare in Develop Mods, usa **Open Sources** e verifica il collegamento `ModSources/DummyForge`. Se non appare Publish, controlla che la mod sia abilitata, caricata e compilata con la versione stabile in uso. Per errori di upload usa l'account Steam proprietario e verifica l'accettazione delle condizioni del Workshop. Annota l'errore esatto e consulta `tModLoader-Logs/client.log` nella cartella di installazione del gioco.
