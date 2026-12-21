@@ -1,3 +1,8 @@
+DummyForge 1.0.15
+
+- Character creation: the strength bar no longer shows numeric life, defense and attack values. Its ends carry localized "weak" and "strong" hints instead.
+- Mod Configuration: "Edit" beside delete reopens the native resident editor; saving overwrites the resident in place, keeping its slot, house and catalog position. Names accept up to 64 characters; control characters are removed.
+
 DummyForge 1.0.14
 
 - Fixed frame drops: residents no longer touch empty projectile slots every tick, and common projectiles are processed by Terraria again.

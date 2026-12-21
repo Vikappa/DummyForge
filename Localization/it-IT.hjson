@@ -18,7 +18,7 @@ Mods: {
 
 				SlotManager: {
 					Label: Slot degli abitanti
-					Tooltip: Consulta gli abitanti del mondo. Chi ospita può liberare gli slot.
+					Tooltip: Consulta gli abitanti del mondo. Chi ospita può modificarli o liberare gli slot.
 				}
 			}
 		}
@@ -34,7 +34,8 @@ Mods: {
 			Body: Torso
 			Legs: Gambe
 			BaseStats: Statistiche base
-			Stats: Vita {0}    Difesa {1}    Attacco {2}
+			Weak: Debole
+			Strong: Forte
 			Vanity: Estetica
 			AllOptional: Slot facoltativi. Armature e abiti danno solo l’aspetto.
 			Dyes: Tinte
@@ -55,6 +56,9 @@ Mods: {
 			NotHost: Solo chi ospita il mondo può gestire gli abitanti.
 			SlotDeleted: Abitante eliminato.
 			DeleteSlot: Elimina slot
+			EditResident: Modifica
+			SaveResident: Salva
+			Edited: Profilo aggiornato.
 			NoResidents: Nessun abitante creato.
 			WorldRequired: Entra in un mondo per gestire gli abitanti.
 			Reset: Resetta

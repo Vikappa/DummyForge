@@ -13,7 +13,7 @@ namespace DummyForge;
 
 public sealed class DummyForgeMod : Mod
 {
-    private enum Packet : byte { Create, Reset, Slot, Result, Snapshot, ConfigReset, ConfigResult }
+    private enum Packet : byte { Create, Reset, Slot, Result, Snapshot, ConfigReset, ConfigResult, ConfigEdit }
 
     public override void Load()
     {
@@ -83,6 +83,32 @@ public sealed class DummyForgeMod : Mod
         packet.Send();
     }
 
+    internal static void RequestConfigEdit(uint request, int slot, string id, ResidentProfile profile)
+    {
+        if (Main.gameMenu || !Main.LocalPlayer.active)
+        {
+            ResidentConfig.RecordResult(request, ForgeResult.WorldRequired, slot);
+            return;
+        }
+        if (!ResidentWorld.CanManage(Main.LocalPlayer))
+        {
+            ResidentConfig.RecordResult(request, ForgeResult.NotHost, slot);
+            return;
+        }
+        if (Main.netMode == NetmodeID.SinglePlayer)
+        {
+            ForgeResult result = ResidentWorld.EditSlot(Main.LocalPlayer, slot, id, profile);
+            ResidentConfig.RecordResult(request, result, slot);
+            return;
+        }
+        ModPacket packet = NewPacket(Packet.ConfigEdit);
+        packet.Write(request);
+        packet.Write((ushort)slot);
+        packet.Write(id);
+        profile.Write(packet);
+        packet.Send();
+    }
+
     internal static void BroadcastSlot(int slot, ResidentProfile profile, int toClient = -1)
     {
         if (Main.netMode != NetmodeID.Server)
@@ -144,6 +170,18 @@ public sealed class DummyForgeMod : Mod
                 Main.QueueMainThreadAction(() =>
                 {
                     ForgeResult result = ResidentWorld.ResetSlot(Main.player[whoAmI], slot, id);
+                    SendResult(whoAmI, request, result, slot, Packet.ConfigResult);
+                });
+            }
+            else if (kind == Packet.ConfigEdit)
+            {
+                uint request = reader.ReadUInt32();
+                int slot = reader.ReadUInt16();
+                string id = reader.ReadString();
+                ResidentProfile profile = ResidentProfile.Read(reader);
+                Main.QueueMainThreadAction(() =>
+                {
+                    ForgeResult result = ResidentWorld.EditSlot(Main.player[whoAmI], slot, id, profile);
                     SendResult(whoAmI, request, result, slot, Packet.ConfigResult);
                 });
             }

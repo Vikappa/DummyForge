@@ -15,7 +15,7 @@ namespace DummyForge.Systems;
 
 internal enum ForgeResult : byte
 {
-    Created, Reset, Full, NoHouse, NoNpcCapacity, InvalidProfile, OutOfRange, SlotChanged, Busy, MissingName, WorldRequired, NotHost
+    Created, Reset, Edited, Full, NoHouse, NoNpcCapacity, InvalidProfile, OutOfRange, SlotChanged, Busy, MissingName, WorldRequired, NotHost
 }
 
 public sealed class ResidentWorld : ModSystem
@@ -189,5 +189,40 @@ public sealed class ResidentWorld : ModSystem
         WorldGen.TownManager.KickOut(ContentSamples.NpcsByNetId[npcType]);
         DummyForgeMod.BroadcastSlot(slot, null);
         return ForgeResult.Reset;
+    }
+
+    // Overwrites an existing resident in place: the slot index, the spawned NPC
+    // and its house are kept; only the profile data is replaced. The NPC picks
+    // up the new profile object through its reference checks (looks, defense,
+    // weapon), and the new name reaches clients via the slot broadcast.
+    internal static ForgeResult EditSlot(Player player, int slot, string id, ResidentProfile data)
+    {
+        if (!player.active)
+            return ForgeResult.WorldRequired;
+        if (!CanManage(player))
+            return ForgeResult.NotHost;
+        if (RateLimited(player.whoAmI))
+            return ForgeResult.Busy;
+        if (slot < 0 || slot >= Capacity || Slots[slot]?.Id != id)
+            return ForgeResult.SlotChanged;
+        if (string.IsNullOrWhiteSpace(ResidentProfile.CleanText(data.Name, ResidentProfile.NameLimit)))
+            return ForgeResult.MissingName;
+        if (!data.Normalize())
+            return ForgeResult.InvalidProfile;
+
+        data.Id = id;
+        Slots[slot] = data;
+        int npcType = ResidentNPC.GetTypeForSlot(slot);
+        for (int i = 0; i < Main.maxNPCs; i++)
+        {
+            NPC npc = Main.npc[i];
+            if (!npc.active || npc.type != npcType || npc.ModNPC is not ResidentNPC resident || resident.ProfileId != id)
+                continue;
+            npc.GivenName = data.Name;
+            if (Main.netMode == NetmodeID.Server)
+                NetMessage.SendData(MessageID.SyncNPC, number: i);
+        }
+        DummyForgeMod.BroadcastSlot(slot, data);
+        return ForgeResult.Edited;
     }
 }

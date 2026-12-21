@@ -12,7 +12,7 @@ namespace DummyForge.Systems;
 
 public sealed class ResidentProfile
 {
-    public const int NameLimit = 20;
+    public const int NameLimit = 64;
     public const int DialogueLimit = 240;
     public const int ColorCount = 7;
 
@@ -113,6 +113,28 @@ public sealed class ResidentProfile
         copy.favorited = false;
         return copy;
     }
+
+    // Deep copy for the configuration editor: the resident in the world is only
+    // overwritten when the edited copy is saved back to its slot.
+    public ResidentProfile Clone() => new()
+    {
+        Id = Id,
+        Name = Name,
+        Dialogue = Dialogue,
+        Hair = Hair,
+        HairKey = HairKey,
+        SkinVariant = SkinVariant,
+        Male = Male,
+        Rank = Rank,
+        Colors = (Color[])Colors.Clone(),
+        Vanity = Vanity.Select(CopyAppearance).ToArray(),
+        Dyes = Dyes.Select(CopyAppearance).ToArray(),
+        Weapon = CopyAppearance(Weapon),
+        Wings = CopyAppearance(Wings),
+        WingsDye = CopyAppearance(WingsDye),
+        Trinkets = Trinkets.Select(CopyAppearance).ToArray(),
+        TrinketDyes = TrinketDyes.Select(CopyAppearance).ToArray()
+    };
 
     public static string CleanText(string value, int limit)
     {

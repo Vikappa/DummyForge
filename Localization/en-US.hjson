@@ -18,7 +18,7 @@ Mods: {
 
 				SlotManager: {
 					Label: Resident slots
-					Tooltip: Browse the world's residents. The host can free slots.
+					Tooltip: Browse the world's residents. The host can edit them or free slots.
 				}
 			}
 		}
@@ -34,7 +34,8 @@ Mods: {
 			Body: Torso
 			Legs: Legs
 			BaseStats: Base stats
-			Stats: Life {0}    Defense {1}    Attack {2}
+			Weak: Weak
+			Strong: Strong
 			Vanity: Vanity
 			AllOptional: All slots are optional. Armor and clothes are cosmetic.
 			Dyes: Dyes
@@ -55,6 +56,9 @@ Mods: {
 			NotHost: Only the world host can manage residents.
 			SlotDeleted: Resident removed.
 			DeleteSlot: Delete slot
+			EditResident: Edit
+			SaveResident: Save
+			Edited: Profile updated.
 			NoResidents: No residents created.
 			WorldRequired: Enter a world to manage residents.
 			Reset: Reset

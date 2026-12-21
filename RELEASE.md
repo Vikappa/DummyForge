@@ -6,7 +6,7 @@
 | --- | --- |
 | Nome pubblico e identificativo interno | DummyForge |
 | Autore | Vincenzo |
-| Versione | 1.0.14 |
+| Versione | 1.0.15 |
 | Terraria | 1.4.4.9 |
 | tModLoader di compilazione | 2026.10.3.1, ramo stabile 1.4.4 |
 | Lato | Both (client e server) |
@@ -14,7 +14,7 @@
 | Lingue | Italiano e inglese |
 | Pacchetto | [DummyForge.tmod](artifacts/DummyForge.tmod) |
 
-La versione 1.0.14 unifica gli slot estetici, aggiunge una barra per attacco e difesa, corregge i colori dell’anteprima nell’editor e integra il combattimento cittadino con le armi, animazioni, proiettili ed effetti reali di Terraria. Rispetto alla 1.0.13 ripristina le prestazioni: i proiettili comuni tornano alla gestione di Terraria e la copia dei buff tra arma, abitante e proprietario privato è rimossa. Include il catalogo verticale degli abitanti e i ritratti personalizzati. I sorgenti sono raggiungibili dal menu Develop Mods mediante il collegamento `ModSources/DummyForge` al progetto originale.
+La versione 1.0.15 unifica gli slot estetici, aggiunge una barra per attacco e difesa, corregge i colori dell’anteprima nell’editor e integra il combattimento cittadino con le armi, animazioni, proiettili ed effetti reali di Terraria. Rispetto alla 1.0.13 ripristina le prestazioni: i proiettili comuni tornano alla gestione di Terraria e la copia dei buff tra arma, abitante e proprietario privato è rimossa. Nella creazione del personaggio la barra della forza ora indica solo «debole» e «forte» ai suoi estremi, senza valori numerici. Nella configurazione mod il pulsante «Modifica» accanto all’eliminazione riapre l’editor nativo dell’abitante e, al salvataggio, sovrascrive il profilo in place (stesso slot, alloggio e posizione nel catalogo); i nomi accettano fino a 64 caratteri, senza caratteri di controllo. Include il catalogo verticale degli abitanti e i ritratti personalizzati. I sorgenti sono raggiungibili dal menu Develop Mods mediante il collegamento `ModSources/DummyForge` al progetto originale.
 
 ## Materiali pronti
 
@@ -42,8 +42,10 @@ La documentazione ufficiale descrive questi file e le proprietà di compilazione
 - [x] Verifica dei limiti della barra, salvataggio dei valori, serializzazione per la rete e indipendenza delle statistiche dagli slot estetici.
 - [x] Gestione del limite globale di 200 NPC attivi e rifiuto della creazione quando il limite è raggiunto.
 - [x] Verifica delle prestazioni del combattimento: zero eccezioni nel loop dei 1000 slot proiettili (0,035 ms/tick contro i 104 ms/tick della build con il difetto) e proiettili NPC ordinari lasciati a Terraria.
+- [x] La barra della forza nella creazione del personaggio mostra l'indicazione localizzata «debole»/«forte» ai due estremi al posto dei valori numerici di vita, difesa e attacco.
+- [x] «Modifica» dal catalogo della configurazione mod: riapre l’editor nativo sul profilo esistente e, al salvataggio, sovrascrive in place (stesso slot, alloggio e posizione nel catalogo), con sincronizzazione di rete di nome e aspetto.
 
-I test server sono stati eseguiti su mondi temporanei con la build 1.0.14. Sono stati verificati i profili, la gestione degli abitanti e il combattimento sia in vanilla sia con Calamity. Il pacchetto è stato ricompilato dal percorso ModSources reale, verificato sul server di prova.
+I test server sono stati eseguiti su mondi temporanei con la build 1.0.15. Sono stati verificati i profili, la gestione degli abitanti e il combattimento sia in vanilla sia con Calamity. Il pacchetto è stato ricompilato dal percorso ModSources reale, verificato sul server di prova.
 
 ### Verifiche in gioco da completare
 
@@ -57,12 +59,13 @@ Usare un mondo di prova nuovo o una copia di un mondo esistente, con almeno due 
 - [ ] Verificare i ritratti personalizzati nel menu delle abitazioni e sulla mappa. Creare due abitanti con capelli o copricapi diversi, poi resettare e riutilizzare uno slot.
 - [ ] Salvare, uscire e rientrare per controllare nomi, dialoghi, abiti, tinte, armi, accessori e case. Aprire un secondo mondo e verificare che abbia il proprio catalogo.
 - [ ] Provare il caso senza case disponibili. Scorrere il catalogo verticale nella configurazione della mod e resettare uno slot dalla relativa riga. Verificare che la casa torni disponibile.
+- [ ] Modificare un abitante dalla configurazione mod: «Modifica» riapre l’editor; salvare sovrascrive in place. Verificare il nuovo nome e aspetto nell’insegna dell’NPC, nel catalogo e dopo il salvataggio del mondo; casa e posizione dello slot non devono cambiare.
 - [ ] Avviare Host & Play con un amico. Controllare che l'host possa creare e resettare, mentre l'ospite vede il catalogo in sola lettura e non può utilizzare la forgia. Confrontare aspetto e dialoghi sui due client, anche dopo riconnessione.
 - [ ] Controllare che la UI sia leggibile in italiano e inglese e con la scala dell'interfaccia usata durante il gioco.
 
 ## Istruzioni di pubblicazione
 
-1. Avvia tModLoader dalla libreria Steam sul ramo stabile usato per la compilazione. Nel menu Mods verifica che DummyForge 1.0.14 sia abilitata.
+1. Avvia tModLoader dalla libreria Steam sul ramo stabile usato per la compilazione. Nel menu Mods verifica che DummyForge 1.0.15 sia abilitata.
 2. Nel menu principale apri **Workshop → Develop Mods** (Sviluppa mod). Troverai DummyForge tra i sorgenti. Il progetto è già collegato alla cartella di tModLoader, quindi puoi lavorare direttamente dal menu.
 3. Se il pulsante **Publish** (Pubblica) è assente, usa **Build + Reload** sulla riga di DummyForge. Attendi che il caricamento finisca e torna a Develop Mods. Se il gioco ha aggiornato la propria versione nel frattempo, usa Build + Reload prima della pubblicazione.
 4. Premi **Publish** sulla riga di DummyForge. Verifica nella schermata di pubblicazione il nome, l'anteprima e la versione. L'immagine prevista è `icon_workshop.png`. La descrizione e le note di versione vengono lette dai file del progetto.

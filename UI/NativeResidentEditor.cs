@@ -32,6 +32,7 @@ internal sealed class NativeResidentEditor
     private readonly UICharacterNameButton _name;
     private readonly UICharacterNameButton _dialogue;
     private readonly UITextPanel<LocalizedText> _create;
+    private readonly LocalizedText _createLabel;
     private readonly UIText _status;
     private Field _field;
     private bool _pending;
@@ -39,9 +40,10 @@ internal sealed class NativeResidentEditor
     private GameTime _time = new();
     public bool IsTyping => _field != Field.None && !_pending;
 
-    public NativeResidentEditor(ResidentProfile profile, Action back, Action confirm)
+    public NativeResidentEditor(ResidentProfile profile, Action back, Action confirm, LocalizedText createLabel = null)
     {
         _profile = profile;
+        _createLabel = createLabel ?? Language.GetText("UI.Create");
         _player = new Player();
         profile.ApplyAppearance(_player);
         _player.name = profile.Name;
@@ -89,7 +91,7 @@ internal sealed class NativeResidentEditor
                 }
             };
             _root.Append(backButton);
-            _create = MakeButton(Language.GetText("UI.Create"), 1f, "Create");
+            _create = MakeButton(_createLabel, 1f, "Create");
             _create.OnLeftMouseDown += (_, _) =>
             {
                 if (!_pending)
@@ -200,7 +202,7 @@ internal sealed class NativeResidentEditor
         _pending = pending;
         if (!pending && _field != Field.None)
             ReadTextInput();
-        _create.SetText(pending ? L("Working") : Language.GetText("UI.Create"));
+        _create.SetText(pending ? L("Working") : _createLabel);
         _status.SetText(status);
         _status.TextColor = error ? Color.OrangeRed : Color.LightGreen;
         UserInterface previousInterface = UserInterface.ActiveInstance;

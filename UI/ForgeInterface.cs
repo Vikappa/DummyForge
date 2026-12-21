@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using DummyForge.Config;
 using DummyForge.Content.Tiles;
 using DummyForge.Systems;
 using Microsoft.Xna.Framework;
@@ -46,8 +47,20 @@ public sealed class ForgeInterface : ModSystem
     private bool _error;
     private readonly Item[] _vanityDisplay = new Item[13];
 
+    // Configuration-driven edit: the native editor runs over a copy of an
+    // existing resident. Saving overwrites the slot in place (same index,
+    // NPC and house); cancelling drops the copy.
+    private bool _configEditOpen;
+    private int _configEditSlot = -1;
+    private string _configEditId = "";
+    private ResidentProfile _configEditProfile;
+    private uint _configEditRequest;
+    private uint _configEditSince;
+
     public void Toggle(Point16 origin)
     {
+        if (_configEditOpen)
+            return;
         if (_open && _origin == origin)
         {
             Close();
@@ -81,10 +94,16 @@ public sealed class ForgeInterface : ModSystem
         _confirmSlot = -1;
         _draft = null;
         _status = "";
+        CloseConfigEdit();
     }
 
     public override void UpdateUI(GameTime gameTime)
     {
+        if (_configEditOpen)
+        {
+            UpdateConfigEdit(gameTime);
+            return;
+        }
         if (!_open)
             return;
         if (Main.gameMenu || !ResidentWorld.CanManage(Main.LocalPlayer) || Main.LocalPlayer.chest != -1 || Main.LocalPlayer.talkNPC != -1 ||
@@ -113,7 +132,7 @@ public sealed class ForgeInterface : ModSystem
 
     public override void PostUpdateInput()
     {
-        if (_open && _screen == Screen.Designer && _editor?.IsTyping == true)
+        if ((_configEditOpen || (_open && _screen == Screen.Designer)) && _editor?.IsTyping == true)
             PlayerInput.WritingText = true;
     }
 
@@ -157,6 +176,111 @@ public sealed class ForgeInterface : ModSystem
         DummyForgeMod.RequestCreate(BeginRequest(), _origin, _draft);
     }
 
+    // Opens the native editor over a copy of an existing resident, started from
+    // the mod configuration catalog. The fullscreen editor replaces the
+    // configuration screen; the copy is only written back when saved.
+    internal bool OpenConfigEdit(int slot, string id, ResidentProfile profile)
+    {
+        if (_configEditOpen || _open || !ResidentWorld.CanManage(Main.LocalPlayer))
+            return false;
+        try
+        {
+            _editor = new NativeResidentEditor(profile, BackFromConfigEdit, ConfirmConfigEdit,
+                Language.GetText("Mods.DummyForge.UI.SaveResident"));
+        }
+        catch (Exception ex)
+        {
+            // Same degradation as the forge editor: a restructuring game update
+            // must not throw while opening.
+            _editor = null;
+            System.Diagnostics.Debug.WriteLine("DummyForge: native editor unavailable: " + ex);
+            return false;
+        }
+        _configEditOpen = true;
+        _configEditSlot = slot;
+        _configEditId = id;
+        _configEditProfile = profile;
+        _configEditRequest = 0;
+        _status = "";
+        _error = false;
+        Main.playerInventory = false;
+        if (Main.InGameUI.IsVisible)
+            Main.InGameUI.SetState(null);
+        SoundEngine.PlaySound(SoundID.MenuOpen);
+        return true;
+    }
+
+    private void UpdateConfigEdit(GameTime gameTime)
+    {
+        if (Main.gameMenu || !ResidentWorld.CanManage(Main.LocalPlayer) ||
+            Main.LocalPlayer.chest != -1 || Main.LocalPlayer.talkNPC != -1)
+        {
+            CloseConfigEdit();
+            return;
+        }
+        if (_configEditRequest != 0)
+        {
+            if (ResidentConfig.LastResult is { } result && result.Request == _configEditRequest)
+            {
+                _configEditRequest = 0;
+                if (result.Result == ForgeResult.Edited)
+                {
+                    CloseConfigEdit();
+                    Main.NewText(L("Edited"), Accent);
+                    SoundEngine.PlaySound(SoundID.ResearchComplete);
+                    return;
+                }
+                SetStatus(result.Result.ToString(), true);
+            }
+            else if (unchecked(Main.GameUpdateCount - _configEditSince) > 600u)
+            {
+                _configEditRequest = 0;
+                SetStatus("Timeout", true);
+            }
+        }
+        Main.LocalPlayer.mouseInterface = true;
+        PlayerInput.LockVanillaMouseScroll("DummyForge");
+        _editor?.Update(gameTime, _configEditRequest != 0);
+    }
+
+    private void BackFromConfigEdit()
+    {
+        if (_configEditRequest != 0)
+            return;
+        CloseConfigEdit();
+    }
+
+    private void ConfirmConfigEdit()
+    {
+        if (_configEditRequest != 0 || _configEditProfile == null)
+            return;
+        if (string.IsNullOrWhiteSpace(_configEditProfile.Name))
+        {
+            SetStatus("MissingName", true);
+            return;
+        }
+        _configEditRequest = ++_requestSerial;
+        _configEditSince = Main.GameUpdateCount;
+        _status = "";
+        _error = false;
+        DummyForgeMod.RequestConfigEdit(_configEditRequest, _configEditSlot, _configEditId, _configEditProfile);
+    }
+
+    private void CloseConfigEdit()
+    {
+        if (!_configEditOpen)
+            return;
+        _editor?.Close();
+        _editor = null;
+        _configEditOpen = false;
+        _configEditSlot = -1;
+        _configEditId = "";
+        _configEditProfile = null;
+        _configEditRequest = 0;
+        _status = "";
+        _error = false;
+    }
+
     public override void ModifyInterfaceLayers(List<GameInterfaceLayer> layers)
     {
         int index = layers.FindIndex(layer => layer.Name == "Vanilla: Mouse Text");
@@ -177,6 +301,12 @@ public sealed class ForgeInterface : ModSystem
 
     private bool Draw()
     {
+        if (_configEditOpen)
+        {
+            _editor?.Draw(Main.spriteBatch, _configEditRequest != 0, _status, _error);
+            return true;
+        }
+
         if (!_open || _draft == null)
             return true;
 
@@ -266,8 +396,13 @@ public sealed class ForgeInterface : ModSystem
     private void DrawStats(SpriteBatch batch, Rectangle bounds)
     {
         Rectangle area = new(bounds.X, bounds.Y + 22, bounds.Width, 30);
-        int left = area.Left + 10;
-        int length = area.Width - 20;
+        string weak = L("Weak");
+        string strong = L("Strong");
+        int weakWidth = (int)Measure(weak, 0.8f);
+        int strongWidth = (int)Measure(strong, 0.8f);
+        int gap = 12;
+        int left = area.Left + weakWidth + gap;
+        int length = area.Width - weakWidth - strongWidth - 2 * gap;
         if (Clicked(area))
             _draggingStats = true;
         if (!Main.mouseLeft || PlayerInput.IgnoreMouseInterface)
@@ -280,11 +415,10 @@ public sealed class ForgeInterface : ModSystem
         }
 
         Label(batch, L("BaseStats"), bounds.Left, bounds.Top, Accent, 0.8f);
-        string values = Language.GetTextValue("Mods.DummyForge.UI.Stats", ResidentProfile.BaseLife,
-            _draft.BaseDefense, _draft.BaseAttack);
-        Label(batch, values, bounds.Right - (int)Measure(values, 0.8f), bounds.Top, Text, 0.8f);
-        int filled = length * _draft.Rank / ResidentProfile.MaxRank;
         int center = area.Center.Y;
+        Label(batch, weak, area.Left, center - (int)(10 * 0.8f), Muted, 0.8f);
+        Label(batch, strong, area.Right - strongWidth, center - (int)(10 * 0.8f), Muted, 0.8f);
+        int filled = length * _draft.Rank / ResidentProfile.MaxRank;
         Box(batch, new Rectangle(left - 2, center - 5, length + 4, 10), Card, Border);
         Fill(batch, new Rectangle(left, center - 3, filled, 6), Accent);
         Texture2D knob = TextureAssets.ColorSlider.Value;
