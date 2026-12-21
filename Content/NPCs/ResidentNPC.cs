@@ -6,6 +6,7 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
 using Terraria.GameContent;
+using Terraria.Audio;
 using Terraria.ID;
 using Terraria.Localization;
 using Terraria.ModLoader;
@@ -19,12 +20,20 @@ public sealed class ResidentNPC : ModNPC
     private readonly int _slot;
     private Player _visual;
     private ResidentProfile _visualProfile;
-    private int _cooldown;
-    private byte _attackTime;
-    private Vector2 _attackTarget;
-    private bool _rangedAttack;
     private ResidentProfile _combatProfile;
-    private int _armorDefense;
+    private ResidentWeapon _combatWeapon;
+    private int _threatScan;
+    private ushort _useSerial;
+    private bool _wasAttacking;
+    private int _lastHybridShot = -1;
+    private sealed record CombatSync(string ProfileId, int Animation, int UseTime, bool Enabled,
+        bool Threat, int Target, Vector2 Aim, ushort Serial);
+    private volatile CombatSync _receivedCombat;
+    private static readonly Item EmptyHand = new();
+
+    internal ResidentWeapon CombatWeapon => _combatWeapon;
+    internal string ProfileId => Profile?.Id ?? "";
+    internal bool IsAttacking => NPC.ai[0] is 10f or 12f or 14f or 15f;
 
     public ResidentNPC(int slot) => _slot = slot;
 
@@ -46,10 +55,13 @@ public sealed class ResidentNPC : ModNPC
         ResidentNPC clone = (ResidentNPC)base.Clone(newEntity);
         clone._visual = null;
         clone._visualProfile = null;
-        clone._cooldown = 0;
-        clone._attackTime = 0;
         clone._combatProfile = null;
-        clone._armorDefense = 0;
+        clone._combatWeapon = null;
+        clone._threatScan = 0;
+        clone._useSerial = 0;
+        clone._wasAttacking = false;
+        clone._lastHybridShot = -1;
+        clone._receivedCombat = null;
         return clone;
     }
 
@@ -59,6 +71,10 @@ public sealed class ResidentNPC : ModNPC
         NPCID.Sets.ExtraFramesCount[Type] = 9;
         NPCID.Sets.AttackFrameCount[Type] = 4;
         NPCID.Sets.AttackType[Type] = -1;
+        NPCID.Sets.AttackTime[Type] = 20;
+        NPCID.Sets.AttackAverageChance[Type] = 1;
+        NPCID.Sets.DangerDetectRange[Type] = 200;
+        NPCID.Sets.PrettySafe[Type] = 0;
         NPCID.Sets.NoTownNPCHappiness[Type] = true;
         NPCID.Sets.CannotSitOnFurniture[Type] = true;
         NPCID.Sets.NPCBestiaryDrawOffset[Type] = new NPCID.Sets.NPCBestiaryDrawModifiers { Hide = true };
@@ -72,8 +88,8 @@ public sealed class ResidentNPC : ModNPC
         NPC.height = 40;
         NPC.aiStyle = NPCAIStyleID.Passive;
         NPC.damage = 0;
-        NPC.defense = 15;
-        NPC.lifeMax = 250;
+        NPC.defense = Profile?.BaseDefense ?? 15;
+        NPC.lifeMax = ResidentProfile.BaseLife;
         NPC.knockBackResist = 0.5f;
         NPC.HitSound = SoundID.NPCHit1;
         NPC.DeathSound = SoundID.NPCDeath1;
@@ -94,89 +110,238 @@ public sealed class ResidentNPC : ModNPC
     public override string GetChat() => string.IsNullOrWhiteSpace(Profile?.Dialogue)
         ? Language.GetTextValue("Mods.DummyForge.DefaultDialogue") : Profile.Dialogue;
 
+    private void EnsureCombatProfile()
+    {
+        ResidentProfile profile = Profile;
+        if (ReferenceEquals(profile, _combatProfile))
+            return;
+
+        // A joining client can receive the slot after the NPC. Preserve any
+        // temporary defense modifiers when applying the profile on either side.
+        if (profile != null)
+        {
+            NPC.defense += profile.BaseDefense - NPC.defDefense;
+            NPC.defDefense = profile.BaseDefense;
+        }
+        _combatProfile = profile;
+        _combatWeapon = null;
+        if (profile != null && !profile.Weapon.IsAir && ResidentProfile.AcceptsWeapon(profile.Weapon))
+        {
+            try { _combatWeapon = new ResidentWeapon(profile); }
+            catch (Exception ex) { Mod.Logger.Warn($"Could not initialize weapon for resident {profile.Name}.", ex); }
+        }
+        _threatScan = 0;
+        _wasAttacking = false;
+        _lastHybridShot = -1;
+    }
+
+    public override bool PreAI()
+    {
+        EnsureCombatProfile();
+        if (Profile == null)
+        {
+            if (Main.netMode != NetmodeID.MultiplayerClient)
+            {
+                WorldGen.TownManager.KickOut(NPC);
+                NPC.active = false;
+                if (Main.netMode == NetmodeID.Server)
+                    NetMessage.SendData(MessageID.SyncNPC, number: NPC.whoAmI);
+            }
+            // A joining client may receive the NPC before the profile snapshot.
+            return false;
+        }
+
+        ResidentWeapon weapon = _combatWeapon;
+        if (Main.netMode == NetmodeID.MultiplayerClient && weapon != null && _receivedCombat is { } sync && sync.ProfileId == ProfileId)
+        {
+            weapon.ApplyTiming(sync.Animation, sync.UseTime);
+            weapon.HasThreat = sync.Threat;
+            weapon.TargetIndex = sync.Target;
+            weapon.Aim = sync.Aim;
+            if (!sync.Enabled)
+                weapon.Disable();
+            if (sync.Serial != _useSerial && IsAttacking && weapon.Item.UseSound is { } sound)
+                SoundEngine.PlaySound(sound, NPC.Center);
+            _useSerial = sync.Serial;
+            _receivedCombat = null;
+        }
+        if (weapon == null || !weapon.Enabled)
+        {
+            NPCID.Sets.AttackType[Type] = -1;
+            NPCID.Sets.DangerDetectRange[Type] = 200;
+            if (IsAttacking)
+            {
+                NPC.ai[0] = 0;
+                NPC.ai[1] = 0;
+                NPC.netUpdate = true;
+            }
+            return true;
+        }
+
+        if (Main.netMode != NetmodeID.MultiplayerClient)
+        {
+            if (--_threatScan <= 0 || weapon.HasThreat && (weapon.TargetIndex < 0 || !Main.npc[weapon.TargetIndex].active))
+            {
+                NPC target = FindTarget(weapon.Range);
+                bool previous = weapon.HasThreat;
+                int previousTarget = weapon.TargetIndex;
+                weapon.HasThreat = target != null;
+                weapon.TargetIndex = target?.whoAmI ?? -1;
+                weapon.Aim = target?.Center ?? NPC.Center + new Vector2(NPC.direction * 32, 0);
+                _threatScan = 10;
+                if (weapon.HasThreat != previous || weapon.TargetIndex != previousTarget)
+                    NPC.netUpdate = true;
+            }
+        }
+        weapon.UpdatePose(NPC, IsAttacking ? (int)NPC.ai[1] : 0);
+        try
+        {
+            if (weapon.NeedsUpdate(NPC, IsAttacking))
+            {
+                using var scope = new ResidentCombatSystem.OwnerScope(this);
+                weapon.Prepare(this);
+                if (!IsAttacking && Main.netMode != NetmodeID.MultiplayerClient)
+                    weapon.UpdateTiming();
+            }
+        }
+        catch (Exception ex)
+        {
+            Mod.Logger.Warn($"Resident {Profile.Name} could not update the assigned weapon.", ex);
+            weapon.Disable();
+        }
+
+        bool canAttack = weapon.HasThreat && weapon.Enabled && !weapon.Owner.noItems && !weapon.Owner.CCed &&
+            (weapon.Item.mana <= 0 || !weapon.Owner.silence);
+        NPCID.Sets.AttackType[Type] = canAttack && (IsAttacking || weapon.CanFire) ? weapon.AttackType : -1;
+        NPCID.Sets.AttackTime[Type] = weapon.AttackTime;
+        NPCID.Sets.DangerDetectRange[Type] = weapon.Range;
+        NPCID.Sets.PrettySafe[Type] = 0;
+        if (!canAttack && IsAttacking)
+        {
+            NPC.ai[0] = 0f;
+            NPC.ai[1] = 0f;
+            NPC.netUpdate = true;
+        }
+        return true;
+    }
+
     public override void AI()
     {
-        if (_attackTime > 0)
-            _attackTime--;
-        // The server is authoritative for defense and combat. Clients only need the
-        // attack timer above: recomputing the armor bonus client-side could double
-        // count it on top of the value the server already applies and syncs.
         if (Main.netMode == NetmodeID.MultiplayerClient)
             return;
-
         ResidentProfile profile = Profile;
-        if (profile != _combatProfile)
-        {
-            int bonus = profile?.ArmorDefense ?? 0;
-            int delta = bonus - _armorDefense;
-            NPC.defense += delta;
-            NPC.defDefense += delta;
-            _armorDefense = bonus;
-            _combatProfile = profile;
-        }
-
         if (profile == null)
-        {
-            // A reset slot cannot be resurrected by a stale town-NPC spawn request.
-            WorldGen.TownManager.KickOut(NPC);
-            NPC.active = false;
-            if (Main.netMode == NetmodeID.Server)
-                NetMessage.SendData(MessageID.SyncNPC, number: NPC.whoAmI);
             return;
-        }
-
         if (NPC.GivenName != profile.Name)
         {
             NPC.GivenName = profile.Name;
             NPC.netUpdate = true;
         }
+        if (_combatWeapon is not { Enabled: true } weapon)
+            return;
 
-        if (_cooldown > 0)
+        bool attacking = IsAttacking;
+        if (attacking && (!_wasAttacking || NPC.ai[1] == weapon.AttackTime))
         {
-            _cooldown--;
-            return;
+            _lastHybridShot = -1;
+            weapon.UpdatePose(NPC, (int)NPC.ai[1]);
+            if (weapon.AttackType == 3)
+            {
+                using var scope = new ResidentCombatSystem.OwnerScope(this);
+                if (!CombinedHooks.CanUseItem(weapon.Owner, weapon.Item))
+                {
+                    NPC.ai[0] = 0f;
+                    NPC.ai[1] = weapon.UseTime;
+                    NPC.netUpdate = true;
+                    _wasAttacking = false;
+                    return;
+                }
+                ItemLoader.UseItem(weapon.Item, weapon.Owner);
+                weapon.ApplyOwnerBuffsTo(NPC);
+                NotifyWeaponUse();
+            }
         }
+        _wasAttacking = attacking;
 
-        Item weapon = profile.Weapon;
-        if (weapon.IsAir || !ResidentProfile.AcceptsWeapon(weapon))
-            return;
-
-        _cooldown = 12;
-        bool ranged = weapon.shoot > ProjectileID.None;
-        float range = ranged ? 320f : Math.Clamp(weapon.width + 28f, 50f, 100f);
-        NPC target = FindTarget(range);
-        if (target == null)
+        // The native swing supplies the contact hit. A sword that also shoots
+        // invokes the actual item firing routine during that same swing.
+        if (NPC.ai[0] == 15f && weapon.Item.shoot > ProjectileID.None && weapon.CanFire)
         {
-            // No enemy in range: idle residents rescan once per second instead of
-            // every 12 ticks, which matters with many armed residents.
-            _cooldown = 60;
-            return;
+            int elapsed = weapon.AttackTime - (int)NPC.ai[1];
+            if (elapsed >= 0 && elapsed % weapon.UseTime == 0 && elapsed != _lastHybridShot)
+            {
+                _lastHybridShot = elapsed;
+                ResidentCombatSystem.Fire(this, GetAttackDamage());
+            }
         }
+    }
 
-        // Use the weapon's basic stats with a bounded attack rate. Avoid running arbitrary
-        // player-only item use hooks, projectile AI or ammo logic as a town NPC.
-        NPC.direction = target.Center.X >= NPC.Center.X ? 1 : -1;
-        NPC.spriteDirection = NPC.direction;
-        _attackTime = 15;
-        _attackTarget = target.Center;
-        _rangedAttack = ranged;
-        _cooldown = Math.Clamp(weapon.useTime, 20, 120);
-        target.SimpleStrikeNPC(Math.Clamp(weapon.damage, 1, 200), NPC.direction,
-            knockBack: Math.Clamp(weapon.knockBack, 0f, 8f), noPlayerInteraction: true);
-        NPC.netUpdate = true;
-        if (Main.netMode == NetmodeID.SinglePlayer)
-            DrawAttackEffect();
+    private int GetAttackDamage()
+    {
+        if (_combatWeapon == null)
+            return 0;
+        using var scope = new ResidentCombatSystem.OwnerScope(this);
+        return _combatWeapon.Owner.GetWeaponDamage(_combatWeapon.Item);
+    }
+
+    public override void TownNPCAttackStrength(ref int damage, ref float knockback)
+    {
+        if (_combatWeapon is not { Enabled: true } weapon)
+            return;
+        using var scope = new ResidentCombatSystem.OwnerScope(this);
+        damage = weapon.Owner.GetWeaponDamage(weapon.Item);
+        knockback = weapon.Owner.GetWeaponKnockback(weapon.Item);
+    }
+
+    public override void TownNPCAttackCooldown(ref int cooldown, ref int randExtraCooldown)
+    {
+        if (_combatWeapon == null)
+            return;
+        cooldown = Math.Max(2, _combatWeapon.Item.reuseDelay + 2);
+        randExtraCooldown = 1;
+    }
+
+    public override void TownNPCAttackProj(ref int projType, ref int attackDelay)
+    {
+        if (_combatWeapon is not { Enabled: true } weapon)
+            return;
+        projType = weapon.Item.shoot;
+        // The native engine advances localAI[3] immediately after this hook.
+        // Fire on the first frame and at the weapon's actual use-time intervals.
+        int elapsed = (int)NPC.localAI[3];
+        attackDelay = weapon.CanFire && elapsed % weapon.UseTime == 0 ? elapsed + 1 : int.MaxValue;
+    }
+
+    public override void TownNPCAttackProjSpeed(ref float multiplier, ref float gravityCorrection, ref float randomOffset)
+    {
+        if (_combatWeapon == null)
+            return;
+        multiplier = Math.Max(1f, _combatWeapon.Item.shootSpeed);
+        gravityCorrection = 0f;
+        randomOffset = 0f;
+    }
+
+    public override void TownNPCAttackShoot(ref bool inBetweenShots) => inBetweenShots = true;
+
+    public override void TownNPCAttackMagic(ref float auraLightMultiplier) => auraLightMultiplier = 0f;
+
+    public override void TownNPCAttackSwing(ref int itemWidth, ref int itemHeight)
+    {
+        if (_combatWeapon is not { } weapon)
+            return;
+        using var scope = new ResidentCombatSystem.OwnerScope(this);
+        float scale = weapon.Owner.GetAdjustedItemScale(weapon.Item);
+        itemWidth = Math.Max(1, (int)(weapon.Item.width * scale));
+        itemHeight = Math.Max(1, (int)(weapon.Item.height * scale));
     }
 
     private NPC FindTarget(float range)
     {
         NPC target = null;
         float bestDistance = range * range;
-        for (int i = 0; i < Main.maxNPCs; i++)
+        foreach (NPC other in Main.ActiveNPCs)
         {
-            NPC other = Main.npc[i];
-            if (!other.active || other.friendly || other.townNPC || other.dontTakeDamage ||
-                !other.CanBeChasedBy(NPC) || other.damage <= 0)
+            if (other.friendly || other.townNPC || other.dontTakeDamage || !other.CanBeChasedBy(NPC) || other.damage <= 0)
                 continue;
             float distance = Vector2.DistanceSquared(NPC.Center, other.Center);
             if (distance < bestDistance && Collision.CanHitLine(NPC.position, NPC.width, NPC.height,
@@ -189,36 +354,60 @@ public sealed class ResidentNPC : ModNPC
         return target;
     }
 
+    internal bool TryAimAtEnemy()
+    {
+        ResidentWeapon weapon = _combatWeapon;
+        NPC target = FindTarget(weapon.Range);
+        weapon.HasThreat = target != null;
+        weapon.TargetIndex = target?.whoAmI ?? -1;
+        NPC.netUpdate = true;
+        if (target == null)
+            return false;
+        weapon.Aim = target.Center;
+        weapon.UpdatePose(NPC, (int)NPC.ai[1]);
+        return true;
+    }
+
+    internal void NotifyWeaponUse()
+    {
+        _useSerial++;
+        NPC.netUpdate = true;
+        if (Main.netMode == NetmodeID.SinglePlayer && _combatWeapon?.Item.UseSound is { } sound)
+            SoundEngine.PlaySound(sound, NPC.Center);
+    }
+
     public override void SendExtraAI(BinaryWriter writer)
     {
-        writer.Write(_attackTime);
-        writer.Write(_attackTarget.X);
-        writer.Write(_attackTarget.Y);
-        writer.Write(_rangedAttack);
+        bool armed = _combatWeapon != null;
+        writer.Write(armed);
+        if (!armed)
+            return;
+        writer.Write(ProfileId);
+        writer.Write(_combatWeapon.AttackTime);
+        writer.Write(_combatWeapon.UseTime);
+        writer.Write(_combatWeapon.Enabled);
+        writer.Write(_combatWeapon.HasThreat);
+        writer.Write((short)_combatWeapon.TargetIndex);
+        writer.Write(_combatWeapon.Aim.X);
+        writer.Write(_combatWeapon.Aim.Y);
+        writer.Write(_useSerial);
     }
 
     public override void ReceiveExtraAI(BinaryReader reader)
     {
-        byte previous = _attackTime;
-        _attackTime = reader.ReadByte();
-        _attackTarget = new Vector2(reader.ReadSingle(), reader.ReadSingle());
-        _rangedAttack = reader.ReadBoolean();
-        if (_attackTime > previous)
-            DrawAttackEffect();
-    }
-
-    private void DrawAttackEffect()
-    {
-        if (!_rangedAttack || _attackTime == 0)
+        if (!reader.ReadBoolean())
             return;
-        Vector2 start = NPC.Center;
-        int steps = Math.Clamp((int)(Vector2.Distance(start, _attackTarget) / 16f), 1, 20);
-        for (int i = 1; i <= steps; i++)
-        {
-            Dust dust = Dust.NewDustPerfect(Vector2.Lerp(start, _attackTarget, i / (float)steps),
-                DustID.SilverCoin, Vector2.Zero, Scale: 0.7f);
-            dust.noGravity = true;
-        }
+        string profileId = reader.ReadString();
+        int animation = reader.ReadInt32();
+        int useTime = reader.ReadInt32();
+        bool enabled = reader.ReadBoolean();
+        bool threat = reader.ReadBoolean();
+        int target = reader.ReadInt16();
+        Vector2 aim = new(reader.ReadSingle(), reader.ReadSingle());
+        ushort serial = reader.ReadUInt16();
+        // Net packets may precede the resident's profile and may arrive on a
+        // networking thread. Apply the complete state on the NPC update thread.
+        _receivedCombat = new CombatSync(profileId, animation, useTime, enabled, threat, target, aim, serial);
     }
 
     // Residents are never drawn as NPC sprites: DrawResident (the player-doll
@@ -232,17 +421,37 @@ public sealed class ResidentNPC : ModNPC
         ResidentProfile profile = Profile;
         if (profile == null)
             return;
+        EnsureCombatProfile();
         if (_visual == null || _visualProfile != profile)
         {
             _visual = new Player { isDisplayDollOrInanimate = true };
             _visualProfile = profile;
         }
         profile.ApplyAppearance(_visual);
-
         _visual.direction = NPC.direction == 0 ? 1 : NPC.direction;
         _visual.position = NPC.Bottom - new Vector2(_visual.width / 2f, _visual.height);
         _visual.velocity = NPC.velocity;
         _visual.gfxOffY = NPC.gfxOffY;
+        ResidentWeapon weapon = _combatWeapon;
+        bool armed = weapon is { Enabled: true, HasThreat: true } && (IsAttacking || weapon.HasHeldProjectile);
+        _visual.selectedItem = 0;
+        _visual.inventory[0] = armed ? weapon.Item : EmptyHand;
+        _visual.itemAnimation = armed ? Math.Max(1, (int)NPC.ai[1]) : 0;
+        _visual.itemAnimationMax = armed ? weapon.AttackTime : 0;
+        _visual.itemTimeMax = armed ? weapon.UseTime : 0;
+        _visual.itemTime = armed ? (_visual.itemAnimation - 1) % weapon.UseTime + 1 : 0;
+        _visual.heldProj = -1;
+        if (armed && weapon.Owner.heldProj >= 0 && weapon.Owner.heldProj < Main.maxProjectiles &&
+            Main.projectile[weapon.Owner.heldProj] is { active: true } held && held.GetGlobalProjectile<ResidentProjectile>().BelongsTo(this))
+            _visual.heldProj = weapon.Owner.heldProj;
+        _visual.controlUseItem = armed;
+        _visual.channel = armed && weapon.Item.channel;
+        if (armed)
+        {
+            Vector2 aim = (weapon.Aim - _visual.MountedCenter).SafeNormalize(new Vector2(_visual.direction, 0));
+            _visual.itemRotation = MathF.Atan2(aim.Y * _visual.direction, aim.X * _visual.direction);
+            ResidentCombatSystem.AimPlayer(_visual, weapon.Aim);
+        }
         using (new Main.CurrentPlayerOverride(_visual))
         {
             _visual.ResetEffects();
@@ -250,28 +459,21 @@ public sealed class ResidentNPC : ModNPC
             _visual.UpdateDyes();
             _visual.DisplayDollUpdate();
             _visual.UpdateSocialShadow();
-            _visual.PlayerFrame();
-            Main.PlayerRenderer.DrawPlayer(Main.Camera, _visual, _visual.position + new Vector2(0, NPC.gfxOffY),
-                0f, _visual.fullRotationOrigin);
+            if (armed)
+            {
+                using var scope = new ResidentCombatSystem.OwnerScope(this, _visual);
+                _visual.PlayerFrame();
+                Main.GetItemDrawFrame(weapon.Item.type, out _, out Rectangle frame);
+                _visual.ItemCheck_ApplyUseStyle(0f, weapon.Item, frame);
+                Main.PlayerRenderer.DrawPlayer(Main.Camera, _visual, _visual.position + new Vector2(0, NPC.gfxOffY),
+                    0f, _visual.fullRotationOrigin);
+            }
+            else
+            {
+                _visual.PlayerFrame();
+                Main.PlayerRenderer.DrawPlayer(Main.Camera, _visual, _visual.position + new Vector2(0, NPC.gfxOffY),
+                    0f, _visual.fullRotationOrigin);
+            }
         }
-
-        if (!profile.Weapon.IsAir && ResidentProfile.AcceptsWeapon(profile.Weapon))
-            DrawWeapon(spriteBatch, profile.Weapon, NPC.Center - screenPos + new Vector2(_visual.direction * 9, 5 + NPC.gfxOffY),
-                _visual.direction, _attackTime, drawColor);
-    }
-
-    internal static void DrawWeapon(SpriteBatch spriteBatch, Item weapon, Vector2 position, int direction,
-        int attackTime, Color color, float scale = 1f)
-    {
-        if (weapon.IsAir || !ResidentProfile.AcceptsWeapon(weapon))
-            return;
-        Main.instance.LoadItem(weapon.type);
-        Main.GetItemDrawFrame(weapon.type, out Texture2D texture, out Rectangle frame);
-        float itemScale = Math.Min(1f, 32f / Math.Max(frame.Width, frame.Height)) * scale;
-        float swing = attackTime > 0 ? MathHelper.Lerp(-0.75f, 0.8f, attackTime / 15f) : 0.2f;
-        float rotation = swing * direction;
-        SpriteEffects effects = direction < 0 ? SpriteEffects.FlipHorizontally : SpriteEffects.None;
-        spriteBatch.Draw(texture, position, frame, color, rotation, frame.Size() * 0.5f,
-            itemScale, effects, 0f);
     }
 }

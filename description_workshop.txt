@@ -5,8 +5,9 @@ Give your Terraria towns a population of your own design. Build a DummyForge, dr
 [list]
 [*]150 reusable resident slots per world, with independent names and greetings.
 [*]Terraria's native character creation controls for hairstyles, body styles and colors.
-[*]Separate functional armor and vanity clothing, one wing slot and three cosmetic accessory slots. Three outfit dyes, plus a dedicated optional dye for the wings and each accessory.
-[*]An optional weapon lets a resident defend themselves against nearby enemies. Wings and cosmetic accessories provide appearance only.
+[*]Three cosmetic slots accept armor or vanity clothing. Add wings and three accessories. Three outfit dyes, plus a dedicated optional dye for the wings and each accessory.
+[*]One slider adjusts base attack and defense independently of clothing and equipment.
+[*]An optional weapon lets a resident fight nearby enemies with unlimited ammunition.
 [*]Residents move into available valid housing, walk, chat and can return after death.
 [*]Multiplayer synchronization of residents and their equipment. The host can create or reset residents. Guests can browse the catalog in Mod Configuration.
 [/list]
@@ -20,9 +21,9 @@ In Mod Configuration, select DummyForge to open the resident catalog. The host c
 For Terraria 1.4.4.9 and tModLoader 1.4.4. DummyForge has no required companion mods. Equipment from installed mods using standard player equipment slots can be selected. Custom visual effects may depend on the originating mod. The active NPC limit of Terraria is shared by enemies and NPCs from all mods. Use the same version on the host and all clients.
 
 [h1]Italiano[/h1]
-Popola i tuoi villaggi con abitanti personalizzati. DummyForge offre 150 slot riutilizzabili per mondo, l'editor personaggio nativo, armatura ed estetica separate, ali, tre monili decorativi, tinte dedicate e un'arma facoltativa. Scegli nome, capelli, colori e dialogo. L'abitante raggiunge una casa valida e libera, cammina, parla e può tornare dopo la morte.
+Popola i tuoi villaggi con abitanti personalizzati. DummyForge offre 150 slot riutilizzabili per mondo, l'editor personaggio nativo, tre slot estetici per armature o abiti, ali, tre monili decorativi, tinte dedicate e un'arma facoltativa. Scegli nome, capelli, colori e dialogo. L'abitante raggiunge una casa valida e libera, cammina, parla e può tornare dopo la morte.
 
-Fabbrica la forgia presso una Hellforge con 10 Anime della luce, 10 Anime della notte e 1 Manichino. Piazzala, interagisci con il tasto destro, scegli gli oggetti e premi Crea. Le tinte si applicano tramite gli slot dedicati. Ali e monili hanno funzione estetica.
+Fabbrica la forgia presso una Hellforge con 10 Anime della luce, 10 Anime della notte e 1 Manichino. Piazzala, interagisci con il tasto destro, scegli gli oggetti e premi Crea. Le tinte si applicano tramite gli slot dedicati. Armature, abiti, ali e monili hanno funzione estetica. Una barra regola insieme attacco e difesa di base.
 
 In multiplayer chi ospita gestisce gli abitanti. Tutti i giocatori vedono gli stessi profili. Il catalogo è consultabile nelle configurazioni della mod. L'host può resettare uno slot per liberare l'abitazione. Ogni mondo mantiene il proprio catalogo.
 

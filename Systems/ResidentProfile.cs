@@ -29,7 +29,20 @@ public sealed class ResidentProfile
         new(90, 130, 170), new(120, 110, 90), new(65, 75, 110), new(90, 65, 45)
     };
 
-    public Item[] Armor = EmptyOutfit();
+    // Terraria 1.4.4.9, NPC.AI_007_TownEntities: Nurse (8) to close-range
+    // Pirate (50). Town NPCs have 250 life and 15 defense, with +6 defense
+    // per Advanced Combat Techniques volume. These are pre-world-bonus stats.
+    public const int BaseLife = 250;
+    public const int MaxRank = 42;
+    private int _rank = 12;
+    public int Rank
+    {
+        get => _rank;
+        set => _rank = Math.Clamp(value, 0, MaxRank);
+    }
+    public int BaseAttack => 8 + Rank;
+    public int BaseDefense => 15 + (12 * Rank + MaxRank / 2) / MaxRank;
+
     public Item[] Vanity = EmptyOutfit();
     public Item[] Dyes = EmptyOutfit();
     public Item Weapon = new();
@@ -73,14 +86,9 @@ public sealed class ResidentProfile
             _ => false
         });
 
-    public static bool AcceptsArmor(Item item, int slot) =>
-        item.IsAir || (!item.vanity && AcceptsVanity(item, slot));
-
-    public int ArmorDefense => (int)Math.Clamp(Armor.Select((item, slot) =>
-        !item.IsAir && AcceptsArmor(item, slot) ? (long)Math.Max(0, item.defense) : 0L).Sum(), 0, 1000);
-
     public static bool AcceptsWeapon(Item item) => item.IsAir ||
-        (item.damage > 0 && !item.accessory && !item.consumable &&
+        (item.damage > 0 && !item.accessory && item.useStyle != ItemUseStyleID.None &&
+         (!item.noMelee || item.shoot > ProjectileID.None || item.useAmmo != AmmoID.None) &&
          item.pick == 0 && item.axe == 0 && item.hammer == 0);
 
     public static bool AcceptsWings(Item item) => item.IsAir || item.wingSlot > 0;
@@ -125,9 +133,8 @@ public sealed class ResidentProfile
             Colors[i].A = byte.MaxValue;
         for (int i = 0; i < 3; i++)
         {
-            if (!AcceptsArmor(Armor[i], i) || !AcceptsVanity(Vanity[i], i) || !AcceptsDye(Dyes[i]))
+            if (!AcceptsVanity(Vanity[i], i) || !AcceptsDye(Dyes[i]))
                 return false;
-            Armor[i] = CopyAppearance(Armor[i]);
             Vanity[i] = CopyAppearance(Vanity[i]);
             Dyes[i] = CopyAppearance(Dyes[i]);
         }
@@ -159,7 +166,7 @@ public sealed class ResidentProfile
         ["skinVariant"] = SkinVariant,
         ["male"] = Male,
         ["colors"] = Colors.Select(color => unchecked((int)color.PackedValue)).ToList(),
-        ["armor"] = Armor.Select(ItemIO.Save).ToList(),
+        ["rank"] = Rank,
         ["vanity"] = Vanity.Select(ItemIO.Save).ToList(),
         ["dyes"] = Dyes.Select(ItemIO.Save).ToList(),
         ["weapon"] = ItemIO.Save(Weapon),
@@ -181,6 +188,7 @@ public sealed class ResidentProfile
             SkinVariant = tag.ContainsKey("skinVariant")
                 ? Math.Clamp(tag.GetInt("skinVariant"), 0, PlayerVariantID.Count - 1)
                 : tag.GetBool("male") ? PlayerVariantID.MaleStarter : PlayerVariantID.FemaleStarter,
+            Rank = tag.GetInt("rank"),
             Male = tag.GetBool("male")
         };
         if (!string.IsNullOrEmpty(profile.HairKey))
@@ -192,18 +200,12 @@ public sealed class ResidentProfile
         for (int i = 0; i < Math.Min(colors.Count, ColorCount); i++)
             profile.Colors[i] = new Color { PackedValue = unchecked((uint)colors[i]) };
 
-        var armor = tag.GetList<TagCompound>("armor");
         var vanity = tag.GetList<TagCompound>("vanity");
-        var legacyClothes = tag.GetList<TagCompound>("clothes");
         var dyes = tag.GetList<TagCompound>("dyes");
         for (int i = 0; i < 3; i++)
         {
-            if (i < armor.Count)
-                profile.Armor[i] = ItemIO.Load(armor[i]);
             if (i < vanity.Count)
                 profile.Vanity[i] = ItemIO.Load(vanity[i]);
-            if (!tag.ContainsKey("armor") && !tag.ContainsKey("vanity") && i < legacyClothes.Count)
-                profile.Vanity[i] = ItemIO.Load(legacyClothes[i]);
             if (i < dyes.Count)
                 profile.Dyes[i] = ItemIO.Load(dyes[i]);
         }
@@ -241,11 +243,11 @@ public sealed class ResidentProfile
         writer.Write(HairKey);
         writer.Write((byte)SkinVariant);
         writer.Write(Male);
+        writer.Write((byte)Rank);
         foreach (Color color in Colors)
             writer.Write(color.PackedValue);
         for (int i = 0; i < 3; i++)
         {
-            ItemIO.Send(Armor[i], writer);
             ItemIO.Send(Vanity[i], writer);
             ItemIO.Send(Dyes[i], writer);
         }
@@ -268,13 +270,13 @@ public sealed class ResidentProfile
             Hair = Math.Clamp(reader.ReadInt32(), 0, HairLoader.Count - 1),
             HairKey = reader.ReadString(),
             SkinVariant = Math.Clamp((int)reader.ReadByte(), 0, PlayerVariantID.Count - 1),
-            Male = reader.ReadBoolean()
+            Male = reader.ReadBoolean(),
+            Rank = reader.ReadByte()
         };
         for (int i = 0; i < ColorCount; i++)
             profile.Colors[i] = new Color { PackedValue = reader.ReadUInt32() };
         for (int i = 0; i < 3; i++)
         {
-            profile.Armor[i] = ItemIO.Receive(reader);
             profile.Vanity[i] = ItemIO.Receive(reader);
             profile.Dyes[i] = ItemIO.Receive(reader);
         }
@@ -326,9 +328,7 @@ public sealed class ResidentProfile
         {
             bool visible = showClothes && (i != 0 || showHead);
             // Missing modded equipment stays in the save but is skipped until available again.
-            if (visible && AcceptsArmor(Armor[i], i))
-                player.armor[i] = Armor[i];
-            else if (!player.armor[i].IsAir)
+            if (!player.armor[i].IsAir)
                 player.armor[i] = new Item();
             if (visible && AcceptsVanity(Vanity[i], i))
                 player.armor[i + 10] = Vanity[i];

@@ -33,9 +33,10 @@ Mods: {
 			Head: Head
 			Body: Torso
 			Legs: Legs
-			Armor: Armor
+			BaseStats: Base stats
+			Stats: Life {0}    Defense {1}    Attack {2}
 			Vanity: Vanity
-			AllOptional: All equipment slots are optional.
+			AllOptional: All slots are optional. Armor and clothes are cosmetic.
 			Dyes: Dyes
 			Wings: Wings
 			Trinket: Trinket

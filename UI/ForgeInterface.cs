@@ -19,7 +19,7 @@ namespace DummyForge.UI;
 public sealed class ForgeInterface : ModSystem
 {
     private enum Screen { Wardrobe, Designer, Residents }
-    private enum OutfitSlot { Armor, Vanity, Dye, Weapon, Wings, Trinket, WingsDye, TrinketDye }
+    private enum OutfitSlot { Vanity, Dye, Weapon, Wings, Trinket, WingsDye, TrinketDye }
 
     private static readonly Color Panel = new(33, 43, 79, 245);
     private static readonly Color Card = new(48, 62, 115);
@@ -30,6 +30,7 @@ public sealed class ForgeInterface : ModSystem
     private static readonly string[] OutfitKeys = { "Head", "Body", "Legs" };
 
     private bool _open;
+    private bool _draggingStats;
     private bool _pending;
     private uint _pendingSince;
     private uint _requestSerial;
@@ -75,6 +76,7 @@ public sealed class ForgeInterface : ModSystem
         _editor?.Close();
         _editor = null;
         _open = false;
+        _draggingStats = false;
         _pending = false;
         _confirmSlot = -1;
         _draft = null;
@@ -185,7 +187,7 @@ public sealed class ForgeInterface : ModSystem
         }
 
         Rectangle panel = Bounds();
-        if (Hovered(panel))
+        if (Hovered(panel) || _draggingStats)
         {
             Main.LocalPlayer.mouseInterface = true;
             PlayerInput.LockVanillaMouseScroll("DummyForge");
@@ -224,29 +226,29 @@ public sealed class ForgeInterface : ModSystem
         {
             int column = x + 95 + i * 85;
             Label(batch, L(OutfitKeys[i]), column, y + 65, Text, 0.8f);
-            DrawAppearanceSlot(batch, ref _draft.Armor[i], new Rectangle(column, y + 86, 45, 45), i, OutfitSlot.Armor);
-            DrawAppearanceSlot(batch, ref _draft.Vanity[i], new Rectangle(column, y + 138, 45, 45), i, OutfitSlot.Vanity);
-            DrawAppearanceSlot(batch, ref _draft.Dyes[i], new Rectangle(column, y + 190, 45, 45), i, OutfitSlot.Dye);
+            DrawAppearanceSlot(batch, ref _draft.Vanity[i], new Rectangle(column, y + 86, 45, 45), i, OutfitSlot.Vanity);
+            DrawAppearanceSlot(batch, ref _draft.Dyes[i], new Rectangle(column, y + 138, 45, 45), i, OutfitSlot.Dye);
         }
-        Label(batch, L("Armor"), x, y + 100, Muted, 0.75f);
-        Label(batch, L("Vanity"), x, y + 152, Muted, 0.75f);
-        Label(batch, L("Dyes"), x, y + 204, Muted, 0.75f);
+        Label(batch, L("Vanity"), x, y + 100, Muted, 0.75f);
+        Label(batch, L("Dyes"), x, y + 152, Muted, 0.75f);
         Label(batch, L("Weapon"), x + 367, y + 65, Text, 0.85f);
         DrawAppearanceSlot(batch, ref _draft.Weapon, new Rectangle(x + 371, y + 86, 45, 45), 0, OutfitSlot.Weapon);
         Label(batch, L("Optional"), x + 361, y + 140, Muted, 0.7f);
 
         // Cosmetic accessories: wings and three trinket slots (capes, necklaces, ...)
         // each get their own slot plus a dedicated dye, stacked like the outfit columns.
-        Label(batch, L("Wings"), x + 95, y + 242, Text, 0.8f);
+        Label(batch, L("Wings"), x + 95, y + 190, Text, 0.8f);
         for (int i = 0; i < ResidentProfile.TrinketCount; i++)
-            Label(batch, $"{L("Trinket")} {i + 1}", x + 180 + i * 85, y + 242, Text, 0.8f);
-        DrawAppearanceSlot(batch, ref _draft.Wings, new Rectangle(x + 95, y + 263, 45, 45), 0, OutfitSlot.Wings);
+            Label(batch, $"{L("Trinket")} {i + 1}", x + 180 + i * 85, y + 190, Text, 0.8f);
+        DrawAppearanceSlot(batch, ref _draft.Wings, new Rectangle(x + 95, y + 211, 45, 45), 0, OutfitSlot.Wings);
         for (int i = 0; i < ResidentProfile.TrinketCount; i++)
-            DrawAppearanceSlot(batch, ref _draft.Trinkets[i], new Rectangle(x + 180 + i * 85, y + 263, 45, 45), i, OutfitSlot.Trinket);
-        Label(batch, L("Dyes"), x, y + 329, Muted, 0.75f);
-        DrawAppearanceSlot(batch, ref _draft.WingsDye, new Rectangle(x + 95, y + 315, 45, 45), 0, OutfitSlot.WingsDye);
+            DrawAppearanceSlot(batch, ref _draft.Trinkets[i], new Rectangle(x + 180 + i * 85, y + 211, 45, 45), i, OutfitSlot.Trinket);
+        Label(batch, L("Dyes"), x, y + 277, Muted, 0.75f);
+        DrawAppearanceSlot(batch, ref _draft.WingsDye, new Rectangle(x + 95, y + 263, 45, 45), 0, OutfitSlot.WingsDye);
         for (int i = 0; i < ResidentProfile.TrinketCount; i++)
-            DrawAppearanceSlot(batch, ref _draft.TrinketDyes[i], new Rectangle(x + 180 + i * 85, y + 315, 45, 45), i, OutfitSlot.TrinketDye);
+            DrawAppearanceSlot(batch, ref _draft.TrinketDyes[i], new Rectangle(x + 180 + i * 85, y + 263, 45, 45), i, OutfitSlot.TrinketDye);
+
+        DrawStats(batch, new Rectangle(x, y + 319, panel.Width - 32, 54));
 
         DrawStatus(batch, panel.X + 16, panel.Bottom - 77, panel.Width - 32);
         if (Button(batch, new Rectangle(x, panel.Bottom - 45, 222, 32), L("Create"), true, ResidentWorld.Used < ResidentWorld.Capacity))
@@ -261,11 +263,39 @@ public sealed class ForgeInterface : ModSystem
         }
     }
 
+    private void DrawStats(SpriteBatch batch, Rectangle bounds)
+    {
+        Rectangle area = new(bounds.X, bounds.Y + 22, bounds.Width, 30);
+        int left = area.Left + 10;
+        int length = area.Width - 20;
+        if (Clicked(area))
+            _draggingStats = true;
+        if (!Main.mouseLeft || PlayerInput.IgnoreMouseInterface)
+            _draggingStats = false;
+        if (_draggingStats)
+        {
+            Main.LocalPlayer.mouseInterface = true;
+            float fraction = Math.Clamp((Main.mouseX - left) / (float)length, 0f, 1f);
+            _draft.Rank = (int)MathF.Round(fraction * ResidentProfile.MaxRank);
+        }
+
+        Label(batch, L("BaseStats"), bounds.Left, bounds.Top, Accent, 0.8f);
+        string values = Language.GetTextValue("Mods.DummyForge.UI.Stats", ResidentProfile.BaseLife,
+            _draft.BaseDefense, _draft.BaseAttack);
+        Label(batch, values, bounds.Right - (int)Measure(values, 0.8f), bounds.Top, Text, 0.8f);
+        int filled = length * _draft.Rank / ResidentProfile.MaxRank;
+        int center = area.Center.Y;
+        Box(batch, new Rectangle(left - 2, center - 5, length + 4, 10), Card, Border);
+        Fill(batch, new Rectangle(left, center - 3, filled, 6), Accent);
+        Texture2D knob = TextureAssets.ColorSlider.Value;
+        batch.Draw(knob, new Vector2(left + filled - knob.Width / 2, center - knob.Height / 2),
+            _draggingStats || Hovered(area) ? Accent : Color.White);
+    }
+
     private void DrawAppearanceSlot(SpriteBatch batch, ref Item item, Rectangle rect, int slot, OutfitSlot kind)
     {
         int context = kind switch
         {
-            OutfitSlot.Armor => ItemSlot.Context.EquipArmor,
             OutfitSlot.Vanity => ItemSlot.Context.EquipArmorVanity,
             OutfitSlot.Dye => ItemSlot.Context.DisplayDollDye,
             OutfitSlot.Wings => ItemSlot.Context.EquipAccessory,
@@ -293,7 +323,6 @@ public sealed class ForgeInterface : ModSystem
                     {
                         bool valid = kind switch
                         {
-                            OutfitSlot.Armor => ResidentProfile.AcceptsArmor(cursor, slot),
                             OutfitSlot.Vanity => ResidentProfile.AcceptsVanity(cursor, slot),
                             OutfitSlot.Dye => ResidentProfile.AcceptsDye(cursor),
                             OutfitSlot.Wings => ResidentProfile.AcceptsWings(cursor),
@@ -319,9 +348,6 @@ public sealed class ForgeInterface : ModSystem
         Vector2 position = new(rect.X, rect.Y);
         switch (kind)
         {
-            case OutfitSlot.Armor:
-                ItemSlot.Draw(batch, _draft.Armor, context, slot, position);
-                break;
             case OutfitSlot.Vanity:
                 _vanityDisplay[slot + 10] = item;
                 ItemSlot.Draw(batch, _vanityDisplay, context, slot + 10, position);

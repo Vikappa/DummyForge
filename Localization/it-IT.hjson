@@ -33,9 +33,10 @@ Mods: {
 			Head: Testa
 			Body: Torso
 			Legs: Gambe
-			Armor: Armatura
+			BaseStats: Statistiche base
+			Stats: Vita {0}    Difesa {1}    Attacco {2}
 			Vanity: Estetica
-			AllOptional: Tutti gli slot sono facoltativi.
+			AllOptional: Slot facoltativi. Armature e abiti danno solo l’aspetto.
 			Dyes: Tinte
 			Wings: Ali
 			Trinket: Trinket

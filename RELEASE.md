@@ -6,7 +6,7 @@
 | --- | --- |
 | Nome pubblico e identificativo interno | DummyForge |
 | Autore | Vincenzo |
-| Versione | 1.0.12 |
+| Versione | 1.0.13 |
 | Terraria | 1.4.4.9 |
 | tModLoader di compilazione | 2026.10.3.1, ramo stabile 1.4.4 |
 | Lato | Both (client e server) |
@@ -14,7 +14,7 @@
 | Lingue | Italiano e inglese |
 | Pacchetto | [DummyForge.tmod](artifacts/DummyForge.tmod) |
 
-La versione 1.0.12 aggiunge il catalogo verticale degli abitanti in Mod Configuration e include i ritratti personalizzati introdotti nella 1.0.11. Il pacchetto è già installato nella cartella Mods di tModLoader sul computer di sviluppo. I sorgenti sono raggiungibili dal menu Develop Mods mediante il collegamento `ModSources/DummyForge` al progetto originale.
+La versione 1.0.13 unifica gli slot estetici, aggiunge una barra per attacco e difesa, corregge i colori dell’anteprima nell’editor e integra il combattimento cittadino con le armi, animazioni, proiettili ed effetti reali di Terraria. Include il catalogo verticale degli abitanti e i ritratti personalizzati. I sorgenti sono raggiungibili dal menu Develop Mods mediante il collegamento `ModSources/DummyForge` al progetto originale.
 
 ## Materiali pronti
 
@@ -39,10 +39,10 @@ La documentazione ufficiale descrive questi file e le proprietà di compilazione
 - [x] Registrazione dei 150 tipi di abitante e delle rispettive icone per la gestione delle case.
 - [x] Accesso dell'host, rifiuto della creazione e di entrambe le forme di reset da parte di un ospite simulato, eliminazione da parte dell'host e riutilizzo dello slot liberato.
 - [x] Accettazione della Cappa invernale come monile, separazione dalle ali e conservazione di ali, tre monili e rispettive tinte nel profilo serializzato.
-- [x] Lettura dei profili precedenti senza i nuovi accessori e migrazione delle vecchie chiavi di abbigliamento.
+- [x] Verifica dei limiti della barra, salvataggio dei valori, serializzazione per la rete e indipendenza delle statistiche dagli slot estetici.
 - [x] Gestione del limite globale di 200 NPC attivi e rifiuto della creazione quando il limite è raggiunto.
 
-I test server sono stati eseguiti su un mondo temporaneo con la build 1.0.12, con 46 verifiche riuscite e zero fallimenti. Il pacchetto è stato ricompilato dal percorso ModSources reale, verificato sul server di prova e installato nella cartella Mods.
+I test server sono stati eseguiti su mondi temporanei con la build 1.0.13. Sono stati verificati i profili, la gestione degli abitanti e il combattimento sia in vanilla sia con Calamity. Il pacchetto è stato ricompilato dal percorso ModSources reale, verificato sul server di prova.
 
 ### Verifiche in gioco da completare
 
@@ -52,7 +52,7 @@ Usare un mondo di prova nuovo o una copia di un mondo esistente, con almeno due 
 - [ ] Aprire il pannello, creare un NPC senza equipaggiamento e uno con abiti estetici, armatura, ali, tre monili e tinte individuali. Controllare nomi e dialoghi nell'editor.
 - [ ] Verificare il colore originale di un completo vanilla e di un completo di altre mod senza alcuna tinta. Aggiungere una tinta e confrontare il risultato. Controllare Cappa invernale e ali nell'anteprima e nel mondo.
 - [ ] Provare con Calamity, Thorium e Fancy Lighting attive, prestando attenzione a texture, shader e accessori provenienti dai loro cataloghi.
-- [ ] Verificare che un NPC armato si difenda, che armatura e aspetto siano indipendenti e che ali e monili abbiano funzione estetica.
+- [ ] Trascinare la barra fino ai due estremi, verificare i valori e tornare indietro dall’editor. Controllare che l’arma compaia solo in combattimento e che armature, ali e monili abbiano funzione estetica.
 - [ ] Verificare i ritratti personalizzati nel menu delle abitazioni e sulla mappa. Creare due abitanti con capelli o copricapi diversi, poi resettare e riutilizzare uno slot.
 - [ ] Salvare, uscire e rientrare per controllare nomi, dialoghi, abiti, tinte, armi, accessori e case. Aprire un secondo mondo e verificare che abbia il proprio catalogo.
 - [ ] Provare il caso senza case disponibili. Scorrere il catalogo verticale nella configurazione della mod e resettare uno slot dalla relativa riga. Verificare che la casa torni disponibile.
@@ -61,7 +61,7 @@ Usare un mondo di prova nuovo o una copia di un mondo esistente, con almeno due 
 
 ## Istruzioni di pubblicazione
 
-1. Avvia tModLoader dalla libreria Steam sul ramo stabile usato per la compilazione. Nel menu Mods verifica che DummyForge 1.0.12 sia abilitata.
+1. Avvia tModLoader dalla libreria Steam sul ramo stabile usato per la compilazione. Nel menu Mods verifica che DummyForge 1.0.13 sia abilitata.
 2. Nel menu principale apri **Workshop → Develop Mods** (Sviluppa mod). Troverai DummyForge tra i sorgenti. Il progetto è già collegato alla cartella di tModLoader, quindi puoi lavorare direttamente dal menu.
 3. Se il pulsante **Publish** (Pubblica) è assente, usa **Build + Reload** sulla riga di DummyForge. Attendi che il caricamento finisca e torna a Develop Mods. Se il gioco ha aggiornato la propria versione nel frattempo, usa Build + Reload prima della pubblicazione.
 4. Premi **Publish** sulla riga di DummyForge. Verifica nella schermata di pubblicazione il nome, l'anteprima e la versione. L'immagine prevista è `icon_workshop.png`. La descrizione e le note di versione vengono lette dai file del progetto.
@@ -82,7 +82,7 @@ Usare un mondo di prova nuovo o una copia di un mondo esistente, con almeno due 
 ## Aggiornamenti successivi
 
 1. Modifica i sorgenti nel progetto mantenendo il nome interno DummyForge, così gli abitanti già salvati conservano l'associazione con la mod.
-2. Incrementa `version` in `build.txt` (per esempio da 1.0.12 a 1.0.13) e aggiorna `changelog.txt` con le novità effettive.
+2. Incrementa `version` in `build.txt` (per esempio da 1.0.13 a 1.0.14) e aggiorna `changelog.txt` con le novità effettive.
 3. Ripeti le verifiche di compilazione, caricamento e compatibilità dei salvataggi. Conserva una copia del pacchetto precedente e dei mondi di test.
 4. Da Develop Mods usa **Build + Reload**, quindi **Publish** con lo stesso account proprietario. Verifica che la pubblicazione aggiorni l'articolo Workshop esistente.
 5. Attendi che l'aggiornamento sia disponibile per gli iscritti e verifica il numero di versione su client e server.

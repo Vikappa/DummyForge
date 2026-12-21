@@ -1,3 +1,11 @@
+DummyForge 1.0.13
+
+- Combined armor and vanity into three appearance-only slots. A single slider sets base attack (8–50) and defense (15–27) with 250 base life.
+- Saved and synchronized the selected stats for each resident. Calamity town NPC debuff immunities are respected.
+- Fixed skin, hair and eye colors in the native character editor preview.
+- Residents use native town NPC combat, actual assigned items and Terraria weapon animations while attacking.
+- Real weapon projectiles, unlimited ammunition, independent summons, and native hit effects and buffs.
+
 DummyForge 1.0.12
 
 - Mod Configuration displays the residents in one vertically scrollable catalog, with host-only reset buttons beside each resident.

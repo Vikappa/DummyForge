@@ -42,7 +42,7 @@ internal sealed class NativeResidentEditor
     public NativeResidentEditor(ResidentProfile profile, Action back, Action confirm)
     {
         _profile = profile;
-        _player = new Player { isDisplayDollOrInanimate = true, isFullbright = true };
+        _player = new Player();
         profile.ApplyAppearance(_player);
         _player.name = profile.Name;
 
@@ -204,14 +204,19 @@ internal sealed class NativeResidentEditor
         _status.SetText(status);
         _status.TextColor = error ? Color.OrangeRed : Color.LightGreen;
         UserInterface previousInterface = UserInterface.ActiveInstance;
+        bool previousMenu = Main.gameMenu;
         try
         {
+            // Use the native character-creation lighting instead of the mannequin
+            // fullbright flag, which forces the skin and eyes to white.
+            Main.gameMenu = true;
             // The vanilla UI tree is hosted directly, without invoking the main-menu
             // character creation state's navigation or player saving routines.
             _interface.Draw(batch, _time);
         }
         finally
         {
+            Main.gameMenu = previousMenu;
             UserInterface.ActiveInstance = previousInterface;
         }
     }
