@@ -1,6 +1,6 @@
 # DummyForge
 
-Mod per Terraria 1.4.4.9 e tModLoader 2026.10.3.1 (ramo 1.4.4), con interfaccia italiana e inglese. Aggiunge abitanti personalizzabili, con 150 slot indipendenti per mondo e riutilizzabili tramite reset.
+Mod per Terraria 1.4.4.9 e tModLoader 2026.10.3.1 (ramo 1.4.4), con interfaccia in italiano, inglese, tedesco, spagnolo, francese, portoghese brasiliano e cinese semplificato. Aggiunge abitanti personalizzabili, con 150 slot indipendenti per mondo e riutilizzabili tramite reset.
 
 ## Installazione
 

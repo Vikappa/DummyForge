@@ -1,40 +1,7 @@
-DummyForge 1.0.16
+DummyForge 1.0.17
 
-- New: edit a resident by interacting with it in the world. A "Modifica" (Edit) button appears beside its dialogue in the chat window (host only).
-- The editor is the same one used at first creation — outfit drag & drop, strength bar, appearance, name and dialogue — and saving updates the resident in place, keeping its slot, house and catalog position.
-- Mod Configuration is delete-only again; the in-world button replaces the former "Edit" entry.
+English
+- Added German, Spanish, French, Brazilian Portuguese and Simplified Chinese translations for the forge, resident editor and catalogue.
 
-DummyForge 1.0.15
-
-- Character creation: the strength bar no longer shows numeric life, defense and attack values. Its ends carry localized "weak" and "strong" hints instead.
-- Mod Configuration: "Edit" beside delete reopens the native resident editor; saving overwrites the resident in place, keeping its slot, house and catalog position. Names accept up to 64 characters; control characters are removed.
-
-DummyForge 1.0.14
-
-- Fixed frame drops: residents no longer touch empty projectile slots every tick, and common projectiles are processed by Terraria again.
-- Removed the extra buff copying between weapon, resident and private owner. Terraria and Calamity buff rules apply unchanged; summon weapons keep only their internal activation state.
-
-DummyForge 1.0.13
-
-- Combined armor and vanity into three appearance-only slots. A single slider sets base attack (8–50) and defense (15–27) with 250 base life.
-- Saved and synchronized the selected stats for each resident. Calamity town NPC debuff immunities are respected.
-- Fixed skin, hair and eye colors in the native character editor preview.
-- Residents use native town NPC combat, actual assigned items and Terraria weapon animations while attacking.
-- Real weapon projectiles, unlimited ammunition, independent summons, and native hit effects and buffs.
-
-DummyForge 1.0.12
-
-- Mod Configuration displays the residents in one vertically scrollable catalog, with host-only reset buttons beside each resident.
-
-DummyForge 1.0.11
-
-- Personalized resident portraits in the housing menu, housing markers and map. Portraits use the resident's saved hair, facial features, headgear and selected dyes.
-
-DummyForge 1.0.10 - First public release candidate
-
-- 150 resident slots with world-specific persistence and housing.
-- Native character creation interface with custom names and greetings.
-- Optional armor, vanity outfits, manual dyes, cosmetic wings and three trinkets with individual dyes, and defensive weapons.
-- Host-only creation and slot management, with a read-only multiplayer catalog for guests.
-- English and Italian localization.
-- Workshop artwork and release metadata.
+Italiano
+- Aggiunte le traduzioni in tedesco, spagnolo, francese, portoghese brasiliano e cinese semplificato per la forgia, l’editor degli abitanti e il catalogo.

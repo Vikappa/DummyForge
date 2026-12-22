@@ -1,5 +1,5 @@
 displayName = DummyForge
 author = Vincenzo
-version = 1.0.16
+version = 1.0.17
 side = Both
 buildIgnore = *.csproj, *.sln, .git/**, .gitignore, README.md, RELEASE.md, bin/**, obj/**, artifacts/**

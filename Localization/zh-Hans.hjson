@@ -1,0 +1,82 @@
+Mods: {
+	DummyForge: {
+		Resident: 居民
+		DefaultDialogue: 你好！住在这里真不错。
+
+		Items: {
+			ForgeItem: {
+				DisplayName: DummyForge
+				Tooltip: 右键点击以创建和管理居民
+			}
+		}
+
+		Tiles.ForgeTile.MapEntry: DummyForge
+
+		Configs: {
+			ResidentConfig: {
+				DisplayName: 居民目录
+
+				SlotManager: {
+					Label: 居民槽位
+					Tooltip: 浏览世界中的居民。主机可以释放槽位；要编辑居民，请在世界中与其互动。
+				}
+			}
+		}
+
+		UI: {
+			Wardrobe: DummyForge - 装扮
+			Designer: 创建居民
+			Residents: 居民
+			Close: 关闭
+			CopyHelp: 在物品栏中选择一件物品，然后点击槽位即可复制。
+			RemoveHelp: 右键点击槽位可清空。你的物品会保留。
+			Head: 头部
+			Body: 躯干
+			Legs: 腿部
+			BaseStats: 基础属性
+			Weak: 弱
+			Strong: 强
+			Vanity: 外观
+			AllOptional: 所有槽位均为可选。护甲和衣物仅作装饰。
+			Dyes: 染料
+			Wings: 翅膀
+			Trinket: 饰品
+			Weapon: 武器
+			Optional: 可选
+			Create: 创建
+			Continue: 继续
+			Dialogue: 对话
+			DialoguePlaceholder: 输入问候语（可选）
+			Back: 返回
+			Working: 请稍候...
+			Occupied: 个槽位已占用
+			Free: 空槽位
+			ManageResidents: 管理居民
+			ResidentCatalog: 居民目录
+			ReadOnlyCatalog: 只读目录
+			NotHost: 只有世界主机才能管理居民。
+			SlotDeleted: 居民已移除。
+			DeleteSlot: 删除槽位
+			EditResident: 编辑
+			SaveResident: 保存
+			Edited: 档案已更新。
+			NoResidents: 尚未创建居民。
+			WorldRequired: 进入一个世界以管理居民。
+			Reset: 重置
+			ConfirmReset: 确认
+			ResetWarning: 再次确认以永久移除此居民。
+			Created: 居民已创建并迁入空房屋。
+			Full: 150 个槽位已全部占用。请先重置一位居民。
+			NoHouse: 未找到合适的空房屋。
+			NoNpcCapacity: 世界已达到 Terraria 的 200 个活跃 NPC 上限。居民与原版 NPC、敌人、宠物及其他模组的 NPC 共享该上限。请释放一些 NPC 槽位后重试。
+			InvalidProfile: 所选物品中有一件不兼容。
+			MissingName: 请输入居民名称。
+			OutOfRange: 请靠近锻造台。
+			SlotChanged: 此槽位已发生变化。请重试。
+			Busy: 请稍等片刻后重试。
+			Timeout: 服务器响应超时。请检查居民列表。
+			WrongItem: 此物品无法装备到该槽位。
+			EditorUnavailable: 当前游戏版本无法使用角色编辑器。
+		}
+	}
+}

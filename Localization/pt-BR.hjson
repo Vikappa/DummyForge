@@ -1,0 +1,82 @@
+Mods: {
+	DummyForge: {
+		Resident: Morador
+		DefaultDialogue: Olá! É bom viver aqui.
+
+		Items: {
+			ForgeItem: {
+				DisplayName: DummyForge
+				Tooltip: Clique com o botão direito para criar e gerenciar moradores
+			}
+		}
+
+		Tiles.ForgeTile.MapEntry: DummyForge
+
+		Configs: {
+			ResidentConfig: {
+				DisplayName: Catálogo de moradores
+
+				SlotManager: {
+					Label: Espaços de moradores
+					Tooltip: Navegue pelos moradores do mundo. O anfitrião pode liberar espaços; para editar um morador, interaja com ele no mundo.
+				}
+			}
+		}
+
+		UI: {
+			Wardrobe: DummyForge - Traje
+			Designer: Criar morador
+			Residents: Moradores
+			Close: Fechar
+			CopyHelp: Selecione um item no inventário e clique em um espaço para copiá-lo.
+			RemoveHelp: Clique com o botão direito em um espaço para esvaziá-lo. Seus itens são mantidos.
+			Head: Cabeça
+			Body: Torso
+			Legs: Pernas
+			BaseStats: Atributos base
+			Weak: Fraco
+			Strong: Forte
+			Vanity: Aparência
+			AllOptional: Todos os espaços são opcionais. Armaduras e roupas são apenas cosméticas.
+			Dyes: Tintas
+			Wings: Asas
+			Trinket: Acessório
+			Weapon: Arma
+			Optional: Opcional
+			Create: Criar
+			Continue: Continuar
+			Dialogue: Diálogo
+			DialoguePlaceholder: Digite uma saudação (opcional)
+			Back: Voltar
+			Working: Aguarde...
+			Occupied: espaços ocupados
+			Free: Espaço livre
+			ManageResidents: Gerenciar moradores
+			ResidentCatalog: Catálogo de moradores
+			ReadOnlyCatalog: Catálogo somente leitura
+			NotHost: Apenas o anfitrião do mundo pode gerenciar moradores.
+			SlotDeleted: Morador removido.
+			DeleteSlot: Excluir espaço
+			EditResident: Editar
+			SaveResident: Salvar
+			Edited: Perfil atualizado.
+			NoResidents: Nenhum morador criado.
+			WorldRequired: Entre em um mundo para gerenciar moradores.
+			Reset: Redefinir
+			ConfirmReset: Confirmar
+			ResetWarning: Confirme novamente para remover este morador permanentemente.
+			Created: Morador criado e mudou-se para uma casa vazia.
+			Full: Todos os 150 espaços estão ocupados. Redefina um morador primeiro.
+			NoHouse: Nenhuma casa vazia adequada foi encontrada.
+			NoNpcCapacity: O mundo atingiu o limite de 200 NPCs ativos de Terraria. Os moradores compartilham esse limite com NPCs originais, inimigos, mascotes e NPCs de outros mods. Libere alguns espaços de NPC e tente novamente.
+			InvalidProfile: Um dos itens selecionados é incompatível.
+			MissingName: Digite um nome para o morador.
+			OutOfRange: Aproxime-se da forja.
+			SlotChanged: Este espaço mudou. Tente novamente.
+			Busy: Aguarde um momento e tente novamente.
+			Timeout: O servidor não respondeu a tempo. Verifique a lista de moradores.
+			WrongItem: Este item não pode ser equipado nesse espaço.
+			EditorUnavailable: O editor de personagens não está disponível nesta versão do jogo.
+		}
+	}
+}

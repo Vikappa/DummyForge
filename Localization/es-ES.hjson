@@ -1,0 +1,82 @@
+Mods: {
+	DummyForge: {
+		Resident: Habitante
+		DefaultDialogue: ¡Hola! Es agradable vivir aquí.
+
+		Items: {
+			ForgeItem: {
+				DisplayName: DummyForge
+				Tooltip: Haz clic derecho para crear y gestionar habitantes
+			}
+		}
+
+		Tiles.ForgeTile.MapEntry: DummyForge
+
+		Configs: {
+			ResidentConfig: {
+				DisplayName: Catálogo de habitantes
+
+				SlotManager: {
+					Label: Ranuras de habitantes
+					Tooltip: Explora los habitantes del mundo. El anfitrión puede liberar ranuras; para editar un habitante, interactúa con él en el mundo.
+				}
+			}
+		}
+
+		UI: {
+			Wardrobe: DummyForge - Atuendo
+			Designer: Crear habitante
+			Residents: Habitantes
+			Close: Cerrar
+			CopyHelp: Selecciona un objeto del inventario y haz clic en una ranura para copiarlo.
+			RemoveHelp: Haz clic derecho en una ranura para vaciarla. Tus objetos se conservan.
+			Head: Cabeza
+			Body: Torso
+			Legs: Piernas
+			BaseStats: Estadísticas base
+			Weak: Débil
+			Strong: Fuerte
+			Vanity: Apariencia
+			AllOptional: Todas las ranuras son opcionales. Las armaduras y la ropa son solo cosméticas.
+			Dyes: Tintes
+			Wings: Alas
+			Trinket: Accesorio
+			Weapon: Arma
+			Optional: Opcional
+			Create: Crear
+			Continue: Continuar
+			Dialogue: Diálogo
+			DialoguePlaceholder: Escribe un saludo (opcional)
+			Back: Atrás
+			Working: Espera...
+			Occupied: ranuras ocupadas
+			Free: Ranura libre
+			ManageResidents: Gestionar habitantes
+			ResidentCatalog: Catálogo de habitantes
+			ReadOnlyCatalog: Catálogo de solo lectura
+			NotHost: Solo el anfitrión del mundo puede gestionar habitantes.
+			SlotDeleted: Habitante eliminado.
+			DeleteSlot: Eliminar ranura
+			EditResident: Editar
+			SaveResident: Guardar
+			Edited: Perfil actualizado.
+			NoResidents: No se han creado habitantes.
+			WorldRequired: Entra en un mundo para gestionar habitantes.
+			Reset: Restablecer
+			ConfirmReset: Confirmar
+			ResetWarning: Confirma de nuevo para eliminar permanentemente a este habitante.
+			Created: Habitante creado y mudado a una casa vacía.
+			Full: Las 150 ranuras están ocupadas. Restablece primero a un habitante.
+			NoHouse: No se encontró una casa vacía adecuada.
+			NoNpcCapacity: El mundo ha alcanzado el límite de 200 NPC activos de Terraria. Los habitantes lo comparten con PNJ originales, enemigos, mascotas y NPC de otros mods. Libera algunas ranuras de NPC e inténtalo de nuevo.
+			InvalidProfile: Uno de los objetos seleccionados no es compatible.
+			MissingName: Escribe un nombre para el habitante.
+			OutOfRange: Acércate a la forja.
+			SlotChanged: Esta ranura ha cambiado. Inténtalo de nuevo.
+			Busy: Espera un momento e inténtalo de nuevo.
+			Timeout: El servidor no respondió a tiempo. Comprueba la lista de habitantes.
+			WrongItem: Este objeto no se puede equipar en esa ranura.
+			EditorUnavailable: El editor de personajes no está disponible en esta versión del juego.
+		}
+	}
+}

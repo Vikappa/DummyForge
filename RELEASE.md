@@ -6,15 +6,15 @@
 | --- | --- |
 | Nome pubblico e identificativo interno | DummyForge |
 | Autore | Vincenzo |
-| Versione | 1.0.16 |
+| Versione | 1.0.17 |
 | Terraria | 1.4.4.9 |
 | tModLoader di compilazione | 2026.10.3.1, ramo stabile 1.4.4 |
 | Lato | Both (client e server) |
 | Dipendenze obbligatorie | Nessuna |
-| Lingue | Italiano e inglese |
+| Lingue | Italiano, inglese, tedesco, spagnolo, francese, portoghese brasiliano e cinese semplificato |
 | Pacchetto | [DummyForge.tmod](artifacts/DummyForge.tmod) |
 
-La versione 1.0.16 sposta la modifica degli abitanti dentro il mondo: interagendo con un abitante compare nella finestra di dialogo nativa il pulsante «Modifica» (solo per l'host), che riapre lo stesso flusso di armadio e designer usato alla prima creazione — trascinamento degli oggetti, barra della forza, aspetto, nome e dialogo — e al salvataggio sovrascrive il profilo in place (stesso slot, alloggio e posizione nel catalogo). La configurazione mod torna sola con l'eliminazione degli slot. La 1.0.15 unificava gli slot estetici, aggiungeva una barra per attacco e difesa, correggeva i colori dell'anteprima nell'editor e integrava il combattimento cittadino con le armi, animazioni, proiettili ed effetti reali di Terraria; rispetto alla 1.0.13 ripristinava le prestazioni (i proiettili comuni tornano alla gestione di Terraria e la copia dei buff tra arma, abitante e proprietario privato è rimossa) e limitava la barra della forza alle etichette «debole» e «forte» ai suoi estremi. I nomi accettano fino a 64 caratteri, senza caratteri di controllo. Include il catalogo verticale degli abitanti e i ritratti personalizzati. I sorgenti sono raggiungibili dal menu Develop Mods mediante il collegamento `ModSources/DummyForge` al progetto originale.
+La versione 1.0.17 aggiunge le interfacce in tedesco, spagnolo, francese, portoghese brasiliano e cinese semplificato, accanto a italiano e inglese. La versione 1.0.16 spostava la modifica degli abitanti dentro il mondo: interagendo con un abitante compare nella finestra di dialogo nativa il pulsante «Modifica» (solo per l'host), che riapre lo stesso flusso di armadio e designer usato alla prima creazione — trascinamento degli oggetti, barra della forza, aspetto, nome e dialogo — e al salvataggio sovrascrive il profilo in place (stesso slot, alloggio e posizione nel catalogo). La configurazione mod torna sola con l'eliminazione degli slot. La 1.0.15 unificava gli slot estetici, aggiungeva una barra per attacco e difesa, correggeva i colori dell'anteprima nell'editor e integrava il combattimento cittadino con le armi, animazioni, proiettili ed effetti reali di Terraria; rispetto alla 1.0.13 ripristinava le prestazioni (i proiettili comuni tornano alla gestione di Terraria e la copia dei buff tra arma, abitante e proprietario privato è rimossa) e limitava la barra della forza alle etichette «debole» e «forte» ai suoi estremi. I nomi accettano fino a 64 caratteri, senza caratteri di controllo. Include il catalogo verticale degli abitanti e i ritratti personalizzati. I sorgenti sono raggiungibili dal menu Develop Mods mediante il collegamento `ModSources/DummyForge` al progetto originale.
 
 ## Materiali pronti
 
@@ -24,8 +24,8 @@ La versione 1.0.16 sposta la modifica degli abitanti dentro il mondo: interagend
 - [x] [description.txt](description.txt) per il menu delle mod in gioco.
 - [x] [description_workshop.txt](description_workshop.txt) con descrizione in inglese e italiano, formattata per Steam.
 - [x] [icon.png](icon.png) (80 × 80), [icon_small.png](icon_small.png) (30 × 30) e [icon_workshop.png](icon_workshop.png) (480 × 480), con manichino e forgia.
-- [x] [changelog.txt](changelog.txt) con le note del primo rilascio.
-- [x] Pacchetto compilato e verificato. L'archivio contiene 13 voci, incluse le risorse e le localizzazioni. I file dei test temporanei e i salvataggi sono esclusi.
+- [x] [changelog.txt](changelog.txt) con le sole novità della 1.0.17.
+- [x] Pacchetto compilato e verificato. L'archivio contiene 18 voci, incluse le risorse e le sette localizzazioni. I file dei test temporanei e i salvataggi sono esclusi.
 
 La documentazione ufficiale descrive questi file e le proprietà di compilazione. [Guida tModLoader](https://github.com/tModLoader/tModLoader/wiki/Basic-tModLoader-Modding-Guide), [riferimento build.txt](https://github.com/tModLoader/tModLoader/wiki/build.txt).
 
@@ -33,7 +33,7 @@ La documentazione ufficiale descrive questi file e le proprietà di compilazione
 
 ### Verifiche svolte
 
-- [x] Compilazione per tModLoader 2026.10.3.1 con zero errori. Sono presenti due avvisi CS1701 relativi a Newtonsoft.Json già osservati nelle compilazioni precedenti.
+- [x] Compilazione per tModLoader 2026.10.3.1 con zero errori. La compilazione locale della 1.0.17 da ModSources ha prodotto due avvisi CS1701 sui riferimenti di Newtonsoft.Json a System.Runtime.
 - [x] Integrità dell'archivio e decompressione di tutte le voci.
 - [x] Caricamento su server dedicato di prova e lettura di un mondo copiato con NPC, abitazioni e forgia già salvati.
 - [x] Registrazione dei 150 tipi di abitante e delle rispettive icone per la gestione delle case.
@@ -43,9 +43,10 @@ La documentazione ufficiale descrive questi file e le proprietà di compilazione
 - [x] Gestione del limite globale di 200 NPC attivi e rifiuto della creazione quando il limite è raggiunto.
 - [x] Verifica delle prestazioni del combattimento: zero eccezioni nel loop dei 1000 slot proiettili (0,035 ms/tick contro i 104 ms/tick della build con il difetto) e proiettili NPC ordinari lasciati a Terraria.
 - [x] La barra della forza nella creazione del personaggio mostra l'indicazione localizzata «debole»/«forte» ai due estremi al posto dei valori numerici di vita, difesa e attacco.
-- [x] Build 1.0.16 ricompilata dal percorso ModSources reale (zero errori, due avvisi CS1701 noti) e caricata su server dedicato di prova: costruzione dei 150 slot abitante, caricamento del mondo e avvio del server senza eccezioni né errori di localizzazione. Il salvataggio in place riusa `ResidentWorld.EditSlot` e il packet `Edit`, speculare a `Create`.
+- [x] Controllata la corrispondenza delle chiavi delle sette lingue con il file inglese e verificati i testi inclusi nel pacchetto della 1.0.17.
+- [x] Avviato un server locale con DummyForge 1.0.17, Thorium Mod 1.7.3.0, Calamity Mod 2.2.4, Calamity Mod Music 2.1, AlchemistNPC Lite 1.9.9, Npcs Live In Evils 0.1.1 e Bosses As NPCs 0.2.16. Nel test di combattimento un abitante con la Nullification Pistol ha generato tre `NullShot` e un `NullFlash`. Verificati anche la gestione dei proiettili e i relativi eventi di impatto.
 
-I test server sono stati eseguiti su mondi temporanei; la build 1.0.16 è stata ricompilata e caricata su server di prova (caricamento del mondo e avvio del server senza eccezioni). I profili, la gestione degli abitanti e il combattimento sono stati verificati in precedenza sia in vanilla sia con Calamity. Il pacchetto è stato ricompilato dal percorso ModSources reale e distribuito come singolo `.tmod`.
+I test server sono stati eseguiti su mondi temporanei. Il pacchetto di distribuzione contiene solo DummyForge. Le altre mod sono facoltative.
 
 ### Verifiche in gioco da completare
 
@@ -61,15 +62,15 @@ Usare un mondo di prova nuovo o una copia di un mondo esistente, con almeno due 
 - [ ] Provare il caso senza case disponibili. Scorrere il catalogo verticale nella configurazione della mod e resettare uno slot dalla relativa riga. Verificare che la casa torni disponibile.
 - [ ] Modificare un abitante interagendoci nel mondo: nella finestra di dialogo compare «Modifica» (solo host); essa riapre l'armadio e l'editor; salvare sovrascrive in place. Verificare il nuovo nome e aspetto nell'insegna dell'NPC, nel catalogo e dopo il salvataggio del mondo; casa e posizione dello slot non devono cambiare. Gli ospiti non devono vedere il pulsante.
 - [ ] Avviare Host & Play con un amico. Controllare che l'host possa creare e resettare, mentre l'ospite vede il catalogo in sola lettura e non può utilizzare la forgia. Confrontare aspetto e dialoghi sui due client, anche dopo riconnessione.
-- [ ] Controllare che la UI sia leggibile in italiano e inglese e con la scala dell'interfaccia usata durante il gioco.
+- [ ] Controllare che la UI sia leggibile in tutte le lingue supportate (italiano, inglese, tedesco, spagnolo, francese, portoghese brasiliano e cinese semplificato) e con la scala dell'interfaccia usata durante il gioco.
 
 ## Istruzioni di pubblicazione
 
-1. Avvia tModLoader dalla libreria Steam sul ramo stabile usato per la compilazione. Nel menu Mods verifica che DummyForge 1.0.16 sia abilitata.
+1. Avvia tModLoader dalla libreria Steam sul ramo stabile usato per la compilazione. Nel menu Mods verifica che DummyForge 1.0.17 sia abilitata.
 2. Nel menu principale apri **Workshop → Develop Mods** (Sviluppa mod). Troverai DummyForge tra i sorgenti. Il progetto è già collegato alla cartella di tModLoader, quindi puoi lavorare direttamente dal menu.
 3. Se il pulsante **Publish** (Pubblica) è assente, usa **Build + Reload** sulla riga di DummyForge. Attendi che il caricamento finisca e torna a Develop Mods. Se il gioco ha aggiornato la propria versione nel frattempo, usa Build + Reload prima della pubblicazione.
 4. Premi **Publish** sulla riga di DummyForge. Verifica nella schermata di pubblicazione il nome, l'anteprima e la versione. L'immagine prevista è `icon_workshop.png`. La descrizione e le note di versione vengono lette dai file del progetto.
-5. Seleziona i tag **New Content**, **English** e **Italian** (i tag linguistici possono essere selezionati automaticamente). Scegli la visibilità desiderata. **Friends Only** permette una prima prova condivisa con gli amici prima di rendere la pagina pubblica.
+5. Seleziona il tag **New Content** e i tag linguistici delle lingue supportate (inglese, italiano, tedesco, spagnolo, francese, portoghese brasiliano e cinese semplificato). Controlla anche i tag selezionati automaticamente. Scegli la visibilità desiderata. **Friends Only** permette una prima prova condivisa con gli amici prima di rendere la pagina pubblica.
 6. Leggi e accetta, se richiesto, le condizioni del Workshop e le regole specifiche di tModLoader dal tuo account Steam. Conferma la pubblicazione e attendi l'esito dell'upload. [Regole tModLoader su Steam](https://store.steampowered.com/workshopeula/1281930/).
 7. Apri la [sezione Workshop di tModLoader](https://steamcommunity.com/app/1281930/workshop/), poi i tuoi contenuti pubblicati. Controlla che l'articolo DummyForge abbia descrizione, icona e tag corretti. Conserva l'URL della pagina, necessario per ritrovare lo stesso articolo negli aggiornamenti.
 8. Aggiungi schermate reali di gioco del pannello della forgia, dell'editor e di un villaggio con abitanti. Conclusi i test con gli amici, imposta la visibilità **Public** dalla pagina del Workshop quando vuoi rendere disponibile la mod a tutti.

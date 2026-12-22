@@ -1,0 +1,82 @@
+Mods: {
+	DummyForge: {
+		Resident: Habitant
+		DefaultDialogue: Bonjour ! Il fait bon vivre ici.
+
+		Items: {
+			ForgeItem: {
+				DisplayName: DummyForge
+				Tooltip: Clic droit pour créer et gérer les habitants
+			}
+		}
+
+		Tiles.ForgeTile.MapEntry: DummyForge
+
+		Configs: {
+			ResidentConfig: {
+				DisplayName: Catalogue des habitants
+
+				SlotManager: {
+					Label: Emplacements d'habitants
+					Tooltip: Parcourez les habitants du monde. L'hôte peut libérer des emplacements ; pour modifier un habitant, interagissez avec lui dans le monde.
+				}
+			}
+		}
+
+		UI: {
+			Wardrobe: DummyForge - Tenue
+			Designer: Créer un habitant
+			Residents: Habitants
+			Close: Fermer
+			CopyHelp: Sélectionnez un objet dans l'inventaire et cliquez sur un emplacement pour le copier.
+			RemoveHelp: Clic droit sur un emplacement pour le vider. Vos objets sont conservés.
+			Head: Tête
+			Body: Torse
+			Legs: Jambes
+			BaseStats: Statistiques de base
+			Weak: Faible
+			Strong: Fort
+			Vanity: Apparence
+			AllOptional: Tous les emplacements sont facultatifs. Les armures et vêtements sont purement cosmétiques.
+			Dyes: Teintures
+			Wings: Ailes
+			Trinket: Accessoire
+			Weapon: Arme
+			Optional: Facultatif
+			Create: Créer
+			Continue: Continuer
+			Dialogue: Dialogue
+			DialoguePlaceholder: Saisissez une salutation (facultatif)
+			Back: Retour
+			Working: Veuillez patienter...
+			Occupied: emplacements occupés
+			Free: Emplacement libre
+			ManageResidents: Gérer les habitants
+			ResidentCatalog: Catalogue des habitants
+			ReadOnlyCatalog: Catalogue en lecture seule
+			NotHost: Seul l'hôte du monde peut gérer les habitants.
+			SlotDeleted: Habitant supprimé.
+			DeleteSlot: Supprimer l'emplacement
+			EditResident: Modifier
+			SaveResident: Enregistrer
+			Edited: Profil mis à jour.
+			NoResidents: Aucun habitant créé.
+			WorldRequired: Entrez dans un monde pour gérer les habitants.
+			Reset: Réinitialiser
+			ConfirmReset: Confirmer
+			ResetWarning: Confirmez à nouveau pour supprimer définitivement cet habitant.
+			Created: Habitant créé et installé dans une maison vacante.
+			Full: Les 150 emplacements sont occupés. Réinitialisez d'abord un habitant.
+			NoHouse: Aucune maison vacante adéquate n'a été trouvée.
+			NoNpcCapacity: Le monde a atteint la limite de 200 PNJ actifs de Terraria. Les habitants la partagent avec les PNJ vanilla, les ennemis, les familiers et les PNJ des autres mods. Libérez des emplacements de PNJ et réessayez.
+			InvalidProfile: L'un des objets sélectionnés est incompatible.
+			MissingName: Saisissez un nom pour l'habitant.
+			OutOfRange: Rapprochez-vous de la forge.
+			SlotChanged: Cet emplacement a changé. Réessayez.
+			Busy: Patientez un instant et réessayez.
+			Timeout: Le serveur n'a pas répondu à temps. Vérifiez la liste des habitants.
+			WrongItem: Cet objet ne peut pas être équipé dans cet emplacement.
+			EditorUnavailable: L'éditeur de personnage n'est pas disponible dans cette version du jeu.
+		}
+	}
+}

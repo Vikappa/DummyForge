@@ -1,3 +1,9 @@
-Populate your Terraria world with up to 150 customizable townsfolk. Use the DummyForge to adjust base attack and defense, choose armor or clothing for appearance, add wings, accessories and dyes, and assign an optional weapon. Customize hair, colors, name and greeting with Terraria's character creation interface, then send your resident to a vacant home. In multiplayer, the host manages residents and every player can browse the world catalog.
+I made DummyForge because I have a huge world and too few NPCs to fill it. I wanted to make creating an NPC as easy as dressing a mannequin. I couldn’t find a mod that felt right, so I took a page out of Geppetto’s book and brought the mannequins in my towns to life.
 
-Craft at a Hellforge with 10 Souls of Light, 10 Souls of Night and 1 Mannequin. Supports English and Italian. Each world has its own resident catalog. The global NPC capacity of Terraria applies.
+Craft a DummyForge at a Hellforge with 10 Souls of Light, 10 Souls of Night and 1 Mannequin. Right-click it to pick an outfit, set base stats and optionally assign a weapon. Choose a name, appearance and greeting in Terraria’s character creator. Your resident moves into the first available home.
+
+Each world has 150 reusable slots. In multiplayer, the host manages residents and everyone can browse the catalogue.
+
+I tested DummyForge with Thorium Mod 1.7.3.0, Calamity Mod 2.2.4 (including the Nullification Pistol), AlchemistNPC Lite 1.9.9, Npcs Live In Evils 0.1.1 and Bosses As NPCs 0.2.16. All are optional.
+
+Version 1.0.17 adds German, Spanish, French, Brazilian Portuguese and Simplified Chinese alongside English and Italian.

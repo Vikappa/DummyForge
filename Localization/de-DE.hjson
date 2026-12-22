@@ -1,0 +1,82 @@
+Mods: {
+	DummyForge: {
+		Resident: Bewohner
+		DefaultDialogue: Hallo! Es ist schön, hier zu leben.
+
+		Items: {
+			ForgeItem: {
+				DisplayName: DummyForge
+				Tooltip: Rechtsklick, um Bewohner zu erstellen und zu verwalten
+			}
+		}
+
+		Tiles.ForgeTile.MapEntry: DummyForge
+
+		Configs: {
+			ResidentConfig: {
+				DisplayName: Bewohnerkatalog
+
+				SlotManager: {
+					Label: Bewohner-Slots
+					Tooltip: Durchsuche die Bewohner der Welt. Der Host kann Slots freigeben; um einen Bewohner zu bearbeiten, interagiere mit ihm in der Welt.
+				}
+			}
+		}
+
+		UI: {
+			Wardrobe: DummyForge - Garderobe
+			Designer: Bewohner erstellen
+			Residents: Bewohner
+			Close: Schließen
+			CopyHelp: Wähle ein Item im Inventar aus und klicke auf einen Slot, um es zu kopieren.
+			RemoveHelp: Rechtsklick auf einen Slot, um ihn zu leeren. Deine Items bleiben erhalten.
+			Head: Kopf
+			Body: Oberkörper
+			Legs: Beine
+			BaseStats: Basiswerte
+			Weak: Schwach
+			Strong: Stark
+			Vanity: Kosmetik
+			AllOptional: Alle Slots sind optional. Rüstung und Kleidung sind rein kosmetisch.
+			Dyes: Farbstoffe
+			Wings: Flügel
+			Trinket: Accessoire
+			Weapon: Waffe
+			Optional: Optional
+			Create: Erstellen
+			Continue: Weiter
+			Dialogue: Dialog
+			DialoguePlaceholder: Begrüßung eingeben (optional)
+			Back: Zurück
+			Working: Bitte warten...
+			Occupied: Slots belegt
+			Free: Freier Slot
+			ManageResidents: Bewohner verwalten
+			ResidentCatalog: Bewohnerkatalog
+			ReadOnlyCatalog: Schreibgeschützter Katalog
+			NotHost: Nur der Host der Welt kann Bewohner verwalten.
+			SlotDeleted: Bewohner entfernt.
+			DeleteSlot: Slot löschen
+			EditResident: Bearbeiten
+			SaveResident: Speichern
+			Edited: Profil aktualisiert.
+			NoResidents: Keine Bewohner erstellt.
+			WorldRequired: Betritt eine Welt, um Bewohner zu verwalten.
+			Reset: Zurücksetzen
+			ConfirmReset: Bestätigen
+			ResetWarning: Erneut bestätigen, um diesen Bewohner dauerhaft zu entfernen.
+			Created: Bewohner erstellt und in ein freies Haus versetzt.
+			Full: Alle 150 Slots sind belegt. Setze zuerst einen Bewohner zurück.
+			NoHouse: Kein geeignetes freies Haus gefunden.
+			NoNpcCapacity: Die Welt hat das Limit von Terraria von 200 aktiven NPCs erreicht. Bewohner teilen es sich mit Vanilla-NPCs, Gegnern, Haustieren und NPCs anderer Mods. Gib einige NPC-Slots frei und versuche es erneut.
+			InvalidProfile: Eines der ausgewählten Items ist nicht kompatibel.
+			MissingName: Gib einen Namen für den Bewohner ein.
+			OutOfRange: Geh näher an die Schmiede.
+			SlotChanged: Dieser Slot hat sich geändert. Versuche es erneut.
+			Busy: Warte einen Moment und versuche es erneut.
+			Timeout: Zeitüberschreitung der Serverantwort. Prüfe die Bewohnerliste.
+			WrongItem: Dieses Item kann nicht in diesem Slot ausgerüstet werden.
+			EditorUnavailable: Der Charaktereditor ist in dieser Spielversion nicht verfügbar.
+		}
+	}
+}
