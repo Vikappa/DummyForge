@@ -91,6 +91,8 @@ Mods: {
 			BestiaryDebuffPlaceholder: 减益抗性（可选）
 			BestiaryDescription: 图鉴描述
 			BestiaryDescriptionPlaceholder: 图鉴描述（可选）
+			Home: 家 (X, Y)
+			HomePlaceholder: 输入坐标（可选）
 		}
 	}
 }

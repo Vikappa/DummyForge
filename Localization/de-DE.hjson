@@ -91,6 +91,8 @@ Mods: {
 			BestiaryDebuffPlaceholder: Debuff-Resistenz (optional)
 			BestiaryDescription: Bestiarium-Beschreibung
 			BestiaryDescriptionPlaceholder: Bestiarium-Beschreibung (optional)
+			Home: Heim (X, Y)
+			HomePlaceholder: Koordinaten eingeben (optional)
 		}
 	}
 }

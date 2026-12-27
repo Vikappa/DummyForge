@@ -91,6 +91,8 @@ Mods: {
 			BestiaryDebuffPlaceholder: Сопротивление дебаффам (необязательно)
 			BestiaryDescription: Описание бестиария
 			BestiaryDescriptionPlaceholder: Описание бестиария (необязательно)
+			Home: Дом (X, Y)
+			HomePlaceholder: Введите координаты (необязательно)
 		}
 	}
 }

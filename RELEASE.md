@@ -45,7 +45,7 @@ La documentazione ufficiale descrive questi file e le proprietà di compilazione
 - [x] Gestione del limite globale di 200 NPC attivi e rifiuto della creazione quando il limite è raggiunto.
 - [x] Verifica delle prestazioni del combattimento: zero eccezioni nel loop dei 1000 slot proiettili (0,035 ms/tick contro i 104 ms/tick della build con il difetto) e proiettili NPC ordinari lasciati a Terraria.
 - [x] La barra della forza nella creazione del personaggio mostra l'indicazione localizzata «debole»/«forte» ai due estremi al posto dei valori numerici di vita, difesa e attacco.
-- [x] Controllata la corrispondenza delle chiavi delle otto lingue con il file inglese (74 chiavi per lingua, incluse quelle dell'Anima del manichino e del campo Casa) e verificati i testi inclusi nel pacchetto della 1.0.21.
+- [x] Controllata la corrispondenza delle chiavi delle otto lingue con il file inglese (79 chiavi per lingua, incluse quelle dell'Anima del manichino e del campo Casa) e verificati i testi inclusi nel pacchetto della 1.0.21.
 - [x] Scheda Info Bestiario (1.0.20): la descrizione dell'abitante appare come flavor text nella pagina del bestiario, il bioma preferito come etichetta in fondo; le chiavi del bestiario sono salvate nel file del mondo e i mondi precedenti caricano normalmente con la descrizione vuota.
 - [x] Avviato un server locale con DummyForge 1.0.17, Thorium Mod 1.7.3.0, Calamity Mod 2.2.4, Calamity Mod Music 2.1, AlchemistNPC Lite 1.9.9, Npcs Live In Evils 0.1.1 e Bosses As NPCs 0.2.16. Nel test di combattimento un abitante con la Nullification Pistol ha generato tre `NullShot` e un `NullFlash`. Verificati anche la gestione dei proiettili e i relativi eventi di impatto.
 

@@ -1,6 +1,6 @@
 [h1]DummyForge[/h1]
 
-I made DummyForge because I had a huge world and too few NPCs to fill it. I wanted to make creating an NPC as easy as dressing a mannequin. I couldn’t find a mod that felt right, so I took a page out of Geppetto’s book and brought the mannequins in my towns to life. 🧵
+I made DummyForge because I had a huge world and too few NPCs to fill it. I wanted to make creating an NPC as easy as dressing a mannequin. I couldn’t find a mod that felt right, so I took a page out of Geppetto’s book and brought the mannequins in my towns to life.
 
 [h2]How to make a resident[/h2]
 [olist]
@@ -13,7 +13,7 @@ I made DummyForge because I had a huge world and too few NPCs to fill it. I want
 
 To make changes later, talk to your resident and select [b]Edit[/b]. They’ll keep their home and their slot.
 
-[h2]The Mannequin Soul ✨]
+[h2]The Mannequin Soul[/h2]
 The [b]Mannequin Soul[/b] brings an already placed mannequin to life: equip the soul on it, close the panel and the mannequin becomes a resident wearing its outfit, wings and trinkets. Craft it at a Hellforge with a Daybloom, a Soul of Night and a Soul of Light.
 
 [h2]Slots and multiplayer[/h2]
@@ -32,5 +32,5 @@ I’ve tested DummyForge in my world with these mods enabled together. DummyForg
 [h2]Languages[/h2]
 In [b]1.0.18[/b] I added Russian, joining English, Italian, German, Spanish, French, Brazilian Portuguese and Simplified Chinese.
 
-[h2]Thank you 💛]
+[h2]Thank you[/h2]
 Thank you to every subscriber and everyone who left a rating — your support keeps this little Geppetto workshop busy!

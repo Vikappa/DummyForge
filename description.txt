@@ -1,13 +1,13 @@
-DummyForge makes creating townspeople as easy as dressing a mannequin. 🧵
+DummyForge makes creating townspeople as easy as dressing a mannequin.
 
-Craft a DummyForge at a Hellforge with 10 Souls of Light, 10 Souls of Night and 1 Mannequin. Right-click it, pick an outfit, set base stats, maybe assign a weapon — then name your resident, choose their look and write up to six dialogue lines they'll say in rotation. 💬
+Craft a DummyForge at a Hellforge with 10 Souls of Light, 10 Souls of Night and 1 Mannequin. Right-click it, pick an outfit, set base stats, maybe assign a weapon — then name your resident, choose their look and write up to six dialogue lines they'll say in rotation.
 
 Each world has 150 reusable slots. In multiplayer, the host manages residents and everyone can browse the catalogue.
 
-⭐ NEW: the Mannequin Soul brings an already placed mannequin to life. Equip it, close the panel, and your mannequin becomes a resident wearing whatever it had on. 🪄
+NEW: the Mannequin Soul brings an already placed mannequin to life. Equip it, close the panel, and your mannequin becomes a resident wearing whatever it had on.
 
 I tested DummyForge with Thorium, Calamity, AlchemistNPC Lite, Npcs Live In Evils and Bosses As NPCs. All optional.
 
 8 languages: English, Italiano, Deutsch, Español, Français, Português (BR), Русский, 简体中文.
 
-🙏 Thank you to every subscriber and everyone who left a rating — your support keeps this little Geppetto workshop busy!
+Thank you to every subscriber and everyone who left a rating — your support keeps this little Geppetto workshop busy!
