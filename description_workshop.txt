@@ -7,7 +7,7 @@ I made DummyForge because I had a huge world and too few NPCs to fill it. I want
 [*]Craft a [b]DummyForge[/b] at a [b]Hellforge[/b] with 10 Souls of Light, 10 Souls of Night and 1 Mannequin. Make sure you have a vacant house.
 [*]Place the forge and right-click it. Pick an outfit from your inventory. You can mix armour and vanity items, add wings and up to three accessories, and dye each piece separately. You keep all your items.
 [*]Use the slider to set base attack and defence independently of the outfit. If you give your resident a weapon, they’ll draw it only in combat. They have unlimited ammo.
-[*]Select [b]Create[/b] to open Terraria's character creator. Pick a name, hairstyle and colours, then write what they'll say when you talk to them — up to six lines, said in rotation, one per conversation.
+[*]Select [b]Create[/b] to open Terraria's character creator. Pick a name, hairstyle and colours, then write what they'll say when you talk to them — up to six lines, said in rotation, one per conversation. Optionally fill in the [b]Home[/b] field (X, Y) to choose the house they respawn in when they die.
 [*]Fill in the [b]Info Bestiario[/b] tab to give your resident a bestiary entry: a favourite biome, debuff resistances and a description that shows on their bestiary page.
 [/olist]
 
@@ -30,7 +30,7 @@ I’ve tested DummyForge in my world with these mods enabled together. DummyForg
 [/list]
 
 [h2]Languages[/h2]
-In [b]1.0.18[/b] I added Russian, joining English, Italian, German, Spanish, French, Brazilian Portuguese and Simplified Chinese.
+In [b]1.0.18[/b] I added Russian, joining English, Italian, German, Spanish, French, Brazilian Portuguese and Simplified Chinese. In [b]1.0.21[/b] residents keep their assigned house when they die.
 
 [h2]Thank you[/h2]
 Thank you to every subscriber and everyone who left a rating — your support keeps this little Geppetto workshop busy!
