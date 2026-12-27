@@ -71,6 +71,18 @@ public sealed class ResidentSlotElement : ConfigElement
         return label;
     }
 
+    // UITextPanel draws its label from the inner top edge of the panel minus a
+    // small offset, so on panels with a custom height the text sits top-heavy.
+    // Shifting the vertical padding centers the text box inside the button.
+    private static void CenterTextInPanel<T>(UITextPanel<T> panel, float height)
+    {
+        float scale = panel.TextScale;
+        float textHeight = (panel.IsLarge ? 32f : 16f) * scale;
+        float textOffset = panel.IsLarge ? 10f * scale * scale : 2f * scale;
+        panel.PaddingTop = (height - textHeight) / 2f + textOffset;
+        panel.PaddingBottom = height - textHeight - panel.PaddingTop;
+    }
+
     private UIPanel MakeRow(int slot, ResidentProfile profile, float top, bool manage)
     {
         UIPanel row = new()
@@ -99,6 +111,7 @@ public sealed class ResidentSlotElement : ConfigElement
                 BackgroundColor = new Color(111, 58, 68)
             };
             delete.SetPadding(0);
+            CenterTextInPanel(delete, 28f);
             delete.OnMouseOver += (_, _) => delete.BorderColor = Color.Gold;
             delete.OnMouseOut += (_, _) => delete.BorderColor = Color.Black;
             string profileId = profile.Id;

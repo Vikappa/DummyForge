@@ -8,6 +8,11 @@ Mods: {
 				DisplayName: DummyForge
 				Tooltip: Clic droit pour créer et gérer les habitants
 			}
+
+			MannequinSoul: {
+				DisplayName: Âme de mannequin
+				Tooltip: L'âme d'un mannequin qui n'a pas encore pris vie
+			}
 		}
 
 		Tiles.ForgeTile.MapEntry: DummyForge
@@ -72,11 +77,20 @@ Mods: {
 			InvalidProfile: L'un des objets sélectionnés est incompatible.
 			MissingName: Saisissez un nom pour l'habitant.
 			OutOfRange: Rapprochez-vous de la forge.
+			MannequinOutOfRange: Rapprochez-vous du mannequin.
 			SlotChanged: Cet emplacement a changé. Réessayez.
 			Busy: Patientez un instant et réessayez.
 			Timeout: Le serveur n'a pas répondu à temps. Vérifiez la liste des habitants.
 			WrongItem: Cet objet ne peut pas être équipé dans cet emplacement.
 			EditorUnavailable: L'éditeur de personnage n'est pas disponible dans cette version du jeu.
+			BestiaryTab: Info Bestiaire
+			CharacterTab: Info Personnage
+			BestiaryBiome: Biome
+			BestiaryBiomePlaceholder: Biome préféré (facultatif)
+			BestiaryDebuff: Résistance Débuff
+			BestiaryDebuffPlaceholder: Résistance débuff (facultatif)
+			BestiaryDescription: Description Bestiaire
+			BestiaryDescriptionPlaceholder: Description bestiaire (facultatif)
 		}
 	}
 }

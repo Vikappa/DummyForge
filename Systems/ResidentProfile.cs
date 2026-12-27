@@ -1,10 +1,12 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.Graphics.Shaders;
 using Terraria.ID;
+using Terraria.Localization;
 using Terraria.ModLoader;
 using Terraria.ModLoader.IO;
 
@@ -14,11 +16,24 @@ public sealed class ResidentProfile
 {
     public const int NameLimit = 64;
     public const int DialogueLimit = 240;
+    // The editor lists at most this many dialogue lines; the resident rotates
+    // through them when the player talks.
+    public const int DialogueCountLimit = 6;
+    // The editor lists at most this many debuff resistance lines in the
+    // "Info Bestiario" tab.
+    public const int DebuffCountLimit = 8;
     public const int ColorCount = 7;
 
     public string Id = "";
     public string Name = "";
-    public string Dialogue = "";
+    public List<string> Dialogues = new();
+    // Bestiary info, edited in the "Info Bestiario" tab of the creation
+    // screen. All three are optional and empty by default; they feed the
+    // resident's bestiary page (description, biome tag) and the profile.
+    public string BestiaryBiome = "";
+    public string BestiaryDescription = "";
+    public List<string> DebuffResistances = new();
+    public Point Home = Point.Zero; // The house assigned to this resident (tile position)
     public int Hair;
     public string HairKey = "";
     public int SkinVariant = PlayerVariantID.MaleStarter;
@@ -120,7 +135,10 @@ public sealed class ResidentProfile
     {
         Id = Id,
         Name = Name,
-        Dialogue = Dialogue,
+        Dialogues = Dialogues.ToList(),
+        BestiaryBiome = BestiaryBiome,
+        BestiaryDescription = BestiaryDescription,
+        DebuffResistances = DebuffResistances.ToList(),
         Hair = Hair,
         HairKey = HairKey,
         SkinVariant = SkinVariant,
@@ -145,7 +163,18 @@ public sealed class ResidentProfile
     public bool Normalize()
     {
         Name = CleanText(Name, NameLimit);
-        Dialogue = CleanText(Dialogue, DialogueLimit);
+        // Empty lines carry no dialogue: drop them and cap the list length.
+        Dialogues = Dialogues.Select(line => CleanText(line, DialogueLimit))
+            .Where(line => line.Length > 0)
+            .Take(DialogueCountLimit)
+            .ToList();
+        // Bestiary info is optional; empty entries are dropped like dialogues.
+        BestiaryBiome = CleanText(BestiaryBiome, NameLimit);
+        BestiaryDescription = CleanText(BestiaryDescription, DialogueLimit);
+        DebuffResistances = DebuffResistances.Select(line => CleanText(line, NameLimit))
+            .Where(line => line.Length > 0)
+            .Take(DebuffCountLimit)
+            .ToList();
         Hair = Math.Clamp(Hair, 0, HairLoader.Count - 1);
         HairKey = HairLoader.GetHair(Hair)?.FullName ?? "";
         SkinVariant = Math.Clamp(SkinVariant, 0, PlayerVariantID.Count - 1);
@@ -182,7 +211,12 @@ public sealed class ResidentProfile
         ["slot"] = slot,
         ["id"] = Id,
         ["name"] = Name,
-        ["dialogue"] = Dialogue,
+        ["dialogues"] = Dialogues.ToList(),
+        ["bestiaryBiome"] = BestiaryBiome,
+        ["bestiaryDescription"] = BestiaryDescription,
+        ["debuffResistances"] = DebuffResistances.ToList(),
+        ["homeX"] = Home.X,
+        ["homeY"] = Home.Y,
         ["hair"] = Hair,
         ["hairKey"] = HairKey,
         ["skinVariant"] = SkinVariant,
@@ -204,7 +238,6 @@ public sealed class ResidentProfile
         {
             Id = tag.GetString("id"),
             Name = tag.GetString("name"),
-            Dialogue = tag.GetString("dialogue"),
             Hair = Math.Clamp(tag.GetInt("hair"), 0, HairID.Count - 1),
             HairKey = tag.GetString("hairKey"),
             SkinVariant = tag.ContainsKey("skinVariant")
@@ -213,8 +246,32 @@ public sealed class ResidentProfile
             Rank = tag.GetInt("rank"),
             Male = tag.GetBool("male")
         };
+        var dialogues = tag.GetList<string>("dialogues");
+        if (dialogues.Count > 0)
+            profile.Dialogues = dialogues.ToList();
+        else
+        {
+            // Worlds saved before the multi-dialogue release stored a single line.
+            string legacy = tag.GetString("dialogue");
+            if (!string.IsNullOrWhiteSpace(legacy))
+                profile.Dialogues.Add(legacy);
+        }
         if (!string.IsNullOrEmpty(profile.HairKey))
             profile.Hair = ModContent.TryFind<ModHair>(profile.HairKey, out var modHair) ? modHair.Type : 0;
+        profile.BestiaryBiome = tag.GetString("bestiaryBiome");
+        profile.Home = new Point(tag.GetInt("homeX"), tag.GetInt("homeY"));
+        profile.BestiaryDescription = tag.GetString("bestiaryDescription");
+        var debuffResistances = tag.GetList<string>("debuffResistances");
+        if (debuffResistances.Count > 0)
+            profile.DebuffResistances = debuffResistances.ToList();
+        // Worlds saved before the bestiary-info release have no bestiary keys;
+        // the description can be seeded from the mod's vanilla flavor text key.
+        if (string.IsNullOrWhiteSpace(profile.BestiaryDescription))
+        {
+            string vanillaKey = $"Bestiary_FlavorText.npc_Mods.DummyForge.{profile.Name}";
+            if (Language.Exists(vanillaKey))
+                profile.BestiaryDescription = Language.GetText(vanillaKey).Value;
+        }
         if (string.IsNullOrEmpty(profile.Id))
             profile.Id = Guid.NewGuid().ToString("N");
 
@@ -260,7 +317,16 @@ public sealed class ResidentProfile
     {
         writer.Write(Id);
         writer.Write(Name);
-        writer.Write(Dialogue);
+        writer.Write(Dialogues.Count);
+        foreach (string dialogue in Dialogues)
+            writer.Write(dialogue);
+        writer.Write(BestiaryBiome);
+        writer.Write(BestiaryDescription);
+        writer.Write(DebuffResistances.Count);
+        foreach (string resistance in DebuffResistances)
+            writer.Write(resistance);
+        writer.Write(Home.X);
+        writer.Write(Home.Y);
         writer.Write(Hair);
         writer.Write(HairKey);
         writer.Write((byte)SkinVariant);
@@ -287,14 +353,23 @@ public sealed class ResidentProfile
         ResidentProfile profile = new()
         {
             Id = reader.ReadString(),
-            Name = reader.ReadString(),
-            Dialogue = reader.ReadString(),
-            Hair = Math.Clamp(reader.ReadInt32(), 0, HairLoader.Count - 1),
-            HairKey = reader.ReadString(),
-            SkinVariant = Math.Clamp((int)reader.ReadByte(), 0, PlayerVariantID.Count - 1),
-            Male = reader.ReadBoolean(),
-            Rank = reader.ReadByte()
+            Name = reader.ReadString()
         };
+        // Must mirror Write(): the line count precedes the lines themselves.
+        int dialogueCount = Math.Clamp(reader.ReadInt32(), 0, 64);
+        for (int i = 0; i < dialogueCount; i++)
+            profile.Dialogues.Add(reader.ReadString());
+        profile.BestiaryBiome = reader.ReadString();
+        profile.BestiaryDescription = reader.ReadString();
+        int debuffCount = Math.Clamp(reader.ReadInt32(), 0, 64);
+        for (int i = 0; i < debuffCount; i++)
+            profile.DebuffResistances.Add(reader.ReadString());
+        profile.Home = new Point(reader.ReadInt32(), reader.ReadInt32());
+        profile.Hair = Math.Clamp(reader.ReadInt32(), 0, HairLoader.Count - 1);
+        profile.HairKey = reader.ReadString();
+        profile.SkinVariant = Math.Clamp((int)reader.ReadByte(), 0, PlayerVariantID.Count - 1);
+        profile.Male = reader.ReadBoolean();
+        profile.Rank = reader.ReadByte();
         for (int i = 0; i < ColorCount; i++)
             profile.Colors[i] = new Color { PackedValue = reader.ReadUInt32() };
         for (int i = 0; i < 3; i++)

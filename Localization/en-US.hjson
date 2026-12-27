@@ -8,6 +8,11 @@ Mods: {
 				DisplayName: DummyForge
 				Tooltip: Right-click to create and manage residents
 			}
+
+			MannequinSoul: {
+				DisplayName: Mannequin Soul
+				Tooltip: The soul of a mannequin that has not yet come to life
+			}
 		}
 
 		Tiles.ForgeTile.MapEntry: DummyForge
@@ -72,11 +77,22 @@ Mods: {
 			InvalidProfile: One of the selected items is incompatible.
 			MissingName: Enter a name for the resident.
 			OutOfRange: Move closer to the forge.
+			MannequinOutOfRange: Move closer to the mannequin.
 			SlotChanged: This slot has changed. Try again.
 			Busy: Wait a moment and try again.
 			Timeout: Server reply timed out. Check the resident list.
 			WrongItem: This item cannot be equipped in that slot.
 			EditorUnavailable: The character editor is unavailable in this game version.
+			BestiaryTab: Bestiary Info
+			CharacterTab: Character Info
+			BestiaryBiome: Biome
+			BestiaryBiomePlaceholder: Favorite biome (optional)
+			BestiaryDebuff: Debuff Resistance
+			BestiaryDebuffPlaceholder: Debuff resistance (optional)
+			BestiaryDescription: Bestiary Description
+			BestiaryDescriptionPlaceholder: Bestiary description (optional)
+			Home: Home (X, Y)
+			HomePlaceholder: Enter coordinates (optional)
 		}
 	}
 }

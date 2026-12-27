@@ -8,6 +8,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Terraria;
 using Terraria.GameContent;
 using Terraria.Audio;
+using Terraria.GameContent.Bestiary;
 using Terraria.ID;
 using Terraria.Localization;
 using Terraria.ModLoader;
@@ -25,6 +26,7 @@ public sealed class ResidentNPC : ModNPC
     private ResidentWeapon _combatWeapon;
     private int _threatScan;
     private ushort _useSerial;
+    private int _chatRotation;
     private bool _wasAttacking;
     private int _lastHybridShot = -1;
     private sealed record CombatSync(string ProfileId, int Animation, int UseTime, bool Enabled,
@@ -46,7 +48,20 @@ public sealed class ResidentNPC : ModNPC
     public override string HeadTexture => $"Terraria/Images/Item_{_slot + 1}";
     public override LocalizedText DisplayName => Language.GetOrRegister("Mods.DummyForge.Resident", () => "Resident");
     protected override bool CloneNewInstances => true;
-    private ResidentProfile Profile => ResidentWorld.Get(_slot);
+    internal ResidentProfile _profile => ResidentWorld.Get(_slot);
+    internal ResidentProfile Profile => _profile;
+
+    // The bestiary page of a resident: the description typed in the "Info
+    // Bestiario" tab shows as the entry's flavor text, and the preferred
+    // biome shows as a tag at the bottom, next to the source-mod tag that
+    // tModLoader adds automatically for every ModNPC.
+    public override void SetBestiary(BestiaryDatabase database, BestiaryEntry bestiaryEntry)
+    {
+        int slot = _slot;
+        bestiaryEntry.AddTags(
+            new ResidentDescriptionTag(() => ResidentWorld.Get(slot)?.BestiaryDescription ?? ""),
+            new ResidentBiomeTag(() => ResidentWorld.Get(slot)?.BestiaryBiome ?? ""));
+    }
 
     private static string SlotName(int slot) => $"Resident{slot + 1:D2}";
     public static int GetTypeForSlot(int slot) => ModContent.GetInstance<DummyForgeMod>().Find<ModNPC>(SlotName(slot)).Type;
@@ -60,6 +75,7 @@ public sealed class ResidentNPC : ModNPC
         clone._combatWeapon = null;
         clone._threatScan = 0;
         clone._useSerial = 0;
+        clone._chatRotation = 0;
         clone._wasAttacking = false;
         clone._lastHybridShot = -1;
         clone._receivedCombat = null;
@@ -78,7 +94,6 @@ public sealed class ResidentNPC : ModNPC
         NPCID.Sets.PrettySafe[Type] = 0;
         NPCID.Sets.NoTownNPCHappiness[Type] = true;
         NPCID.Sets.CannotSitOnFurniture[Type] = true;
-        NPCID.Sets.NPCBestiaryDrawOffset[Type] = new NPCID.Sets.NPCBestiaryDrawModifiers { Hide = true };
     }
 
     public override void SetDefaults()
@@ -108,8 +123,22 @@ public sealed class ResidentNPC : ModNPC
     // bogus "has arrived" message on every retry cycle.
     public override bool CanTownNPCSpawn(int numTownNPCs) => Profile != null && ResidentWorld.HasFreeNpcSlot();
     public override List<string> SetNPCNameList() => new() { Profile?.Name ?? $"{DisplayName.Value} {_slot + 1:D2}" };
-    public override string GetChat() => string.IsNullOrWhiteSpace(Profile?.Dialogue)
-        ? Language.GetTextValue("Mods.DummyForge.DefaultDialogue") : Profile.Dialogue;
+    // The resident rotates through its saved dialogue lines, one per conversation.
+    // GetChat runs on the local client only, right after the player opens the chat,
+    // so the counter advances exactly once per talk.
+    public override string GetChat()
+    {
+        List<string> lines = Profile?.Dialogues;
+        if (lines is { Count: > 0 })
+        {
+            int index = _chatRotation % lines.Count;
+            _chatRotation = index + 1;
+            string line = lines[index];
+            if (!string.IsNullOrWhiteSpace(line))
+                return line;
+        }
+        return Language.GetTextValue("Mods.DummyForge.DefaultDialogue");
+    }
 
     // Host-only "Modifica" option shown beside the resident's dialogue in the
     // native chat window. It opens the same wardrobe/designer flow used for the

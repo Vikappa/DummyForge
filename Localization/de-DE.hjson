@@ -8,6 +8,11 @@ Mods: {
 				DisplayName: DummyForge
 				Tooltip: Rechtsklick, um Bewohner zu erstellen und zu verwalten
 			}
+
+			MannequinSoul: {
+				DisplayName: Mannequin-Seele
+				Tooltip: Die Seele eines Mannequins, die noch nicht zum Leben erwacht ist
+			}
 		}
 
 		Tiles.ForgeTile.MapEntry: DummyForge
@@ -72,11 +77,20 @@ Mods: {
 			InvalidProfile: Eines der ausgewählten Items ist nicht kompatibel.
 			MissingName: Gib einen Namen für den Bewohner ein.
 			OutOfRange: Geh näher an die Schmiede.
+			MannequinOutOfRange: Geh näher an das Mannequin.
 			SlotChanged: Dieser Slot hat sich geändert. Versuche es erneut.
 			Busy: Warte einen Moment und versuche es erneut.
 			Timeout: Zeitüberschreitung der Serverantwort. Prüfe die Bewohnerliste.
 			WrongItem: Dieses Item kann nicht in diesem Slot ausgerüstet werden.
 			EditorUnavailable: Der Charaktereditor ist in dieser Spielversion nicht verfügbar.
+			BestiaryTab: Bestiarium-Info
+			CharacterTab: Charakter-Info
+			BestiaryBiome: Biom
+			BestiaryBiomePlaceholder: Bevorzugtes Biom (optional)
+			BestiaryDebuff: Debuff-Resistenz
+			BestiaryDebuffPlaceholder: Debuff-Resistenz (optional)
+			BestiaryDescription: Bestiarium-Beschreibung
+			BestiaryDescriptionPlaceholder: Bestiarium-Beschreibung (optional)
 		}
 	}
 }

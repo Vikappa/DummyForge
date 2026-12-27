@@ -1,9 +1,13 @@
-I made DummyForge because I have a huge world and too few NPCs to fill it. I wanted to make creating an NPC as easy as dressing a mannequin. I couldn’t find a mod that felt right, so I took a page out of Geppetto’s book and brought the mannequins in my towns to life.
+DummyForge makes creating townspeople as easy as dressing a mannequin. 🧵
 
-Craft a DummyForge at a Hellforge with 10 Souls of Light, 10 Souls of Night and 1 Mannequin. Right-click it to pick an outfit, set base stats and optionally assign a weapon. Choose a name, appearance and greeting in Terraria’s character creator. Your resident moves into the first available home.
+Craft a DummyForge at a Hellforge with 10 Souls of Light, 10 Souls of Night and 1 Mannequin. Right-click it, pick an outfit, set base stats, maybe assign a weapon — then name your resident, choose their look and write up to six dialogue lines they'll say in rotation. 💬
 
 Each world has 150 reusable slots. In multiplayer, the host manages residents and everyone can browse the catalogue.
 
-I tested DummyForge with Thorium Mod 1.7.3.0, Calamity Mod 2.2.4 (including the Nullification Pistol), AlchemistNPC Lite 1.9.9, Npcs Live In Evils 0.1.1 and Bosses As NPCs 0.2.16. All are optional.
+⭐ NEW: the Mannequin Soul brings an already placed mannequin to life. Equip it, close the panel, and your mannequin becomes a resident wearing whatever it had on. 🪄
 
-Version 1.0.17 adds German, Spanish, French, Brazilian Portuguese and Simplified Chinese alongside English and Italian.
+I tested DummyForge with Thorium, Calamity, AlchemistNPC Lite, Npcs Live In Evils and Bosses As NPCs. All optional.
+
+8 languages: English, Italiano, Deutsch, Español, Français, Português (BR), Русский, 简体中文.
+
+🙏 Thank you to every subscriber and everyone who left a rating — your support keeps this little Geppetto workshop busy!

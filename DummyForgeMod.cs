@@ -4,16 +4,18 @@ using DummyForge.Content.NPCs;
 using DummyForge.Config;
 using DummyForge.Systems;
 using DummyForge.UI;
+using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.DataStructures;
 using Terraria.ID;
+using Terraria.Localization;
 using Terraria.ModLoader;
 
 namespace DummyForge;
 
 public sealed class DummyForgeMod : Mod
 {
-    private enum Packet : byte { Create, Reset, Slot, Result, Snapshot, ConfigReset, ConfigResult, Edit }
+    private enum Packet : byte { Create, Reset, Slot, Result, Snapshot, ConfigReset, ConfigResult, Edit, Transform, TransformResult, TransformEffect }
 
     public override void Load()
     {
@@ -56,6 +58,56 @@ public sealed class DummyForgeMod : Mod
     {
         if (Main.netMode == NetmodeID.MultiplayerClient)
             NewPacket(Packet.Snapshot).Send();
+    }
+
+    // Mannequin Soul entry point: single player applies the turn directly.
+    // Every other mode forwards the request to the server exactly like the
+    // forge's Create/Reset/Edit requests. Clients get the outcome back as a
+    // TransformResult packet; the host sees the turn take effect locally.
+    internal static void RequestMannequinTransform(Point16 mannequin)
+    {
+        if (Main.netMode == NetmodeID.SinglePlayer)
+        {
+            ShowMannequinResult(ResidentWorld.TransformMannequin(Main.LocalPlayer, mannequin), mannequin);
+            return;
+        }
+        ModPacket packet = NewPacket(Packet.Transform);
+        WriteForge(packet, mannequin);
+        packet.Send();
+    }
+
+    // The mannequin turn reports through the chat instead of the forge
+    // interface, reusing the same result keys; only the range hint is specific
+    // to the doll. The visual turn effect is broadcast separately (see
+    // NotifyTransformEffect) so every client plays it exactly once.
+    internal static void ShowMannequinResult(ForgeResult result, Point16 mannequin)
+    {
+        string key = result == ForgeResult.OutOfRange
+            ? "Mods.DummyForge.UI.MannequinOutOfRange"
+            : $"Mods.DummyForge.UI.{result}";
+        Color color = result == ForgeResult.Created ? Color.LimeGreen
+            : result == ForgeResult.Busy ? Color.Orange
+            : Color.OrangeRed;
+        Main.NewText(Language.GetTextValue(key), color);
+    }
+
+    // Called by the server right after a successful mannequin turn. Single
+    // player plays the effect in place; everywhere else the position is
+    // broadcast so every connected client (the requester included) sees the
+    // same modest transformation at the spot where the doll stood.
+    internal static void NotifyTransformEffect(int x, int y)
+    {
+        if (Main.netMode == NetmodeID.SinglePlayer)
+        {
+            MannequinTransformVisuals.Play(new Point16(x, y));
+            return;
+        }
+        if (Main.netMode != NetmodeID.Server)
+            return;
+        ModPacket packet = NewPacket(Packet.TransformEffect);
+        packet.Write((short)x);
+        packet.Write((short)y);
+        packet.Send();
     }
 
     internal static void RequestConfigReset(uint request, int slot, string id)
@@ -178,6 +230,12 @@ public sealed class DummyForgeMod : Mod
                     SendResult(whoAmI, request, result, slot);
                 });
             }
+            else if (kind == Packet.Transform)
+            {
+                Point16 mannequin = ReadForge(reader);
+                Main.QueueMainThreadAction(() =>
+                    SendMannequinResult(whoAmI, ResidentWorld.TransformMannequin(Main.player[whoAmI], mannequin), mannequin));
+            }
         }
         else if (Main.netMode == NetmodeID.MultiplayerClient)
         {
@@ -201,7 +259,27 @@ public sealed class DummyForgeMod : Mod
                 int slot = reader.ReadInt16();
                 Main.QueueMainThreadAction(() => ResidentConfig.RecordResult(request, result, slot));
             }
+            else if (kind == Packet.TransformResult)
+            {
+                ForgeResult result = (ForgeResult)reader.ReadByte();
+                Point16 mannequin = ReadForge(reader);
+                Main.QueueMainThreadAction(() => ShowMannequinResult(result, mannequin));
+            }
+            else if (kind == Packet.TransformEffect)
+            {
+                short x = reader.ReadInt16();
+                short y = reader.ReadInt16();
+                Main.QueueMainThreadAction(() => MannequinTransformVisuals.Play(new Point16(x, y)));
+            }
         }
+    }
+
+    private static void SendMannequinResult(int player, ForgeResult result, Point16 mannequin)
+    {
+        ModPacket packet = NewPacket(Packet.TransformResult);
+        packet.Write((byte)result);
+        WriteForge(packet, mannequin);
+        packet.Send(player);
     }
 
     private static void SendResult(int player, uint request, ForgeResult result, int slot, Packet kind = Packet.Result)

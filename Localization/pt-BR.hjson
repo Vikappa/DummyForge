@@ -8,6 +8,11 @@ Mods: {
 				DisplayName: DummyForge
 				Tooltip: Clique com o botão direito para criar e gerenciar moradores
 			}
+
+			MannequinSoul: {
+				DisplayName: Alma de manequim
+				Tooltip: A alma de um manequim que ainda não ganhou vida
+			}
 		}
 
 		Tiles.ForgeTile.MapEntry: DummyForge
@@ -72,11 +77,20 @@ Mods: {
 			InvalidProfile: Um dos itens selecionados é incompatível.
 			MissingName: Digite um nome para o morador.
 			OutOfRange: Aproxime-se da forja.
+			MannequinOutOfRange: Aproxime-se do manequim.
 			SlotChanged: Este espaço mudou. Tente novamente.
 			Busy: Aguarde um momento e tente novamente.
 			Timeout: O servidor não respondeu a tempo. Verifique a lista de moradores.
 			WrongItem: Este item não pode ser equipado nesse espaço.
 			EditorUnavailable: O editor de personagens não está disponível nesta versão do jogo.
+			BestiaryTab: Info Bestiário
+			CharacterTab: Info Personagem
+			BestiaryBiome: Bioma
+			BestiaryBiomePlaceholder: Bioma favorito (opcional)
+			BestiaryDebuff: Resistência Debuff
+			BestiaryDebuffPlaceholder: Resistência debuff (opcional)
+			BestiaryDescription: Descrição Bestiário
+			BestiaryDescriptionPlaceholder: Descrição bestiário (opcional)
 		}
 	}
 }

@@ -7,7 +7,6 @@ using Microsoft.Xna.Framework.Graphics;
 using ReLogic.Content;
 using Terraria;
 using Terraria.GameContent;
-using Terraria.Graphics.Renderers;
 using Terraria.ID;
 using Terraria.ModLoader;
 using Terraria.ModLoader.IO;
@@ -28,6 +27,7 @@ public sealed class ResidentHeadSystem : ModSystem, INeedRenderTargetContent
     private Asset<Texture2D> _fallback;
     private RenderTarget2D _target;
     private volatile bool _resetRequested;
+    private bool _outlineCacheDirty;
 
     public bool IsReady => !_resetRequested;
 
@@ -54,7 +54,9 @@ public sealed class ResidentHeadSystem : ModSystem, INeedRenderTargetContent
             TextureAssets.NpcHead[head] = _fallback;
         }
         Main.ContentThatNeedsRenderTargets.Add(this);
-        On_NPCHeadRenderer.DrawWithOutlines += DrawMapHead;
+        // Placeholder heads were just installed above. Drop the native renderer's
+        // cache so resident heads are outlined like vanilla town NPC heads on the map.
+        Main.TownNPCHeadRenderer?.Reset();
     }
 
     public override void Unload()
@@ -67,7 +69,6 @@ public sealed class ResidentHeadSystem : ModSystem, INeedRenderTargetContent
 
     private void Release()
     {
-        On_NPCHeadRenderer.DrawWithOutlines -= DrawMapHead;
         Main.ContentThatNeedsRenderTargets.Remove(this);
         foreach (var (head, slot) in _headSlots)
         {
@@ -77,6 +78,8 @@ public sealed class ResidentHeadSystem : ModSystem, INeedRenderTargetContent
                 TextureAssets.NpcHead[head] = _originals[slot];
             _portraits[slot]?.Dispose();
         }
+        // Original head textures are back in place; invalidate the native cache.
+        Main.TownNPCHeadRenderer?.Reset();
         _target?.Dispose();
         _headSlots.Clear();
         Array.Clear(_portraits);
@@ -131,6 +134,7 @@ public sealed class ResidentHeadSystem : ModSystem, INeedRenderTargetContent
                 {
                     _portraits[slot] = portrait;
                     TextureAssets.NpcHead[head] = portrait;
+                    _outlineCacheDirty = true;
                 }
             }
             catch (Exception ex)
@@ -140,13 +144,25 @@ public sealed class ResidentHeadSystem : ModSystem, INeedRenderTargetContent
                 Mod.Logger.Warn($"Could not render resident portrait for slot {slot + 1}.", ex);
             }
         }
+
+        if (_outlineCacheDirty)
+        {
+            // Portraits replaced the head textures, so the native renderer's cached
+            // outlines are stale. Dropping the cache makes it re-outline the current
+            // portraits, giving residents the same white map outline as vanilla heads.
+            Main.TownNPCHeadRenderer?.Reset();
+            _outlineCacheDirty = false;
+        }
     }
 
     private void ClearPortrait(int head, int slot)
     {
         if (_portraits[slot] != null && head < TextureAssets.NpcHead.Length &&
             TextureAssets.NpcHead[head] == _portraits[slot])
+        {
             TextureAssets.NpcHead[head] = _fallback;
+            _outlineCacheDirty = true;
+        }
         _portraits[slot]?.Dispose();
         _portraits[slot] = null;
         _rendered[slot] = null;
@@ -223,20 +239,5 @@ public sealed class ResidentHeadSystem : ModSystem, INeedRenderTargetContent
         }
         data.Position = 0;
         return Main.Assets.CreateUntracked<Texture2D>(data, $"DummyForge/ResidentHead{slot}.rawimg");
-    }
-
-    private void DrawMapHead(On_NPCHeadRenderer.orig_DrawWithOutlines orig, NPCHeadRenderer self, Entity entity,
-        int headId, Vector2 position, Color color, float rotation, float scale, SpriteEffects effects)
-    {
-        if (self != Main.TownNPCHeadRenderer || !_headSlots.ContainsKey(headId))
-        {
-            orig(self, entity, headId, position, color, rotation, scale, effects);
-            return;
-        }
-
-        // The native map renderer caches outlined textures permanently. Draw our
-        // current portrait directly so a reused resident slot never shows an old head.
-        Texture2D texture = TextureAssets.NpcHead[headId].Value;
-        Main.spriteBatch.Draw(texture, position, null, color, rotation, texture.Size() / 2f, scale, effects, 0f);
     }
 }

@@ -1,18 +1,22 @@
 [h1]DummyForge[/h1]
-I made DummyForge because I have a huge world and too few NPCs to fill it. I’d filled my towns with mannequins to make them feel a little less empty.
 
-I wanted a quick way to create the people I had in mind, something as easy as dressing a mannequin. I couldn’t find a mod that felt right, so I took a page out of Geppetto’s book and started bringing those mannequins to life.
+I made DummyForge because I had a huge world and too few NPCs to fill it. I wanted to make creating an NPC as easy as dressing a mannequin. I couldn’t find a mod that felt right, so I took a page out of Geppetto’s book and brought the mannequins in my towns to life. 🧵
 
 [h2]How to make a resident[/h2]
 [olist]
 [*]Craft a [b]DummyForge[/b] at a [b]Hellforge[/b] with 10 Souls of Light, 10 Souls of Night and 1 Mannequin. Make sure you have a vacant house.
 [*]Place the forge and right-click it. Pick an outfit from your inventory. You can mix armour and vanity items, add wings and up to three accessories, and dye each piece separately. You keep all your items.
 [*]Use the slider to set base attack and defence independently of the outfit. If you give your resident a weapon, they’ll draw it only in combat. They have unlimited ammo.
-[*]Select [b]Create[/b] to open Terraria’s character creator. Pick a name, hairstyle and colours, then write what they’ll say when you talk to them. Confirm and they’ll move straight into the first available home.
+[*]Select [b]Create[/b] to open Terraria's character creator. Pick a name, hairstyle and colours, then write what they'll say when you talk to them — up to six lines, said in rotation, one per conversation.
+[*]Fill in the [b]Info Bestiario[/b] tab to give your resident a bestiary entry: a favourite biome, debuff resistances and a description that shows on their bestiary page.
 [/olist]
 
 To make changes later, talk to your resident and select [b]Edit[/b]. They’ll keep their home and their slot.
 
+[h2]The Mannequin Soul ✨]
+The [b]Mannequin Soul[/b] brings an already placed mannequin to life: equip the soul on it, close the panel and the mannequin becomes a resident wearing its outfit, wings and trinkets. Craft it at a Hellforge with a Daybloom, a Soul of Night and a Soul of Light.
+
+[h2]Slots and multiplayer[/h2]
 Each world has [b]150 reusable slots[/b]. Residents share Terraria’s limit of 200 active NPCs with other townsfolk, enemies and pets. In multiplayer, the host manages residents and everyone can browse the catalogue under [b]Mod Configuration → DummyForge[/b].
 
 [h2]Mods I’ve played with[/h2]
@@ -26,34 +30,7 @@ I’ve tested DummyForge in my world with these mods enabled together. DummyForg
 [/list]
 
 [h2]Languages[/h2]
-In [b]1.0.17[/b] I added German, Spanish, French, Brazilian Portuguese and Simplified Chinese to the forge, resident editor and catalogue. English and Italian are still available.
+In [b]1.0.18[/b] I added Russian, joining English, Italian, German, Spanish, French, Brazilian Portuguese and Simplified Chinese.
 
-[h1]Italiano[/h1]
-Ho creato DummyForge perché ho un mondo enorme e troppo pochi NPC per riempirlo. Per far sembrare le mie città un po’ meno vuote, le avevo riempite di manichini.
-
-Cercavo un modo semplice e veloce per creare gli abitanti come li avevo in mente. Volevo che fosse facile come vestire un manichino. Non ho trovato una mod che facesse al caso mio, così mi sono improvvisato Geppetto e ho iniziato a dare vita a quei manichini.
-
-[h2]Come creare un abitante[/h2]
-[olist]
-[*]Fabbrica una [b]DummyForge[/b] presso una [b]Hellforge[/b] con 10 Anime della luce, 10 Anime della notte e 1 Manichino. Assicurati di avere una casa valida e libera.
-[*]Piazza la forgia e fai clic destro. Scegli come vestire l’abitante usando gli oggetti dell’inventario. Puoi combinare armature e abiti, aggiungere le ali e fino a tre monili e tingere ogni pezzo separatamente. Gli oggetti restano tuoi.
-[*]Regola l’attacco e la difesa di base con la barra. L’abbigliamento serve solo per l’aspetto. Se gli assegni un’arma, l’abitante la sfodera solo in combattimento e ha munizioni infinite.
-[*]Premi [b]Crea[/b] per aprire l’editor di Terraria. Scegli nome, capelli e colori, poi scrivi la frase che ti dirà quando gli parlerai. Appena confermi, si trasferisce nella prima casa disponibile.
-[/olist]
-
-Se cambi idea, parla con l’abitante e scegli [b]Modifica[/b]. Manterrà la sua casa e il suo slot.
-
-Ogni mondo ha [b]150 slot riutilizzabili[/b]. Gli abitanti condividono il limite di 200 NPC attivi di Terraria con gli altri cittadini, i nemici e gli animali domestici. In multiplayer chi ospita gestisce gli abitanti e tutti possono consultare il catalogo in [b]Configurazione mod → DummyForge[/b].
-
-[h2]Le mod con cui ho giocato[/h2]
-Ho collaudato DummyForge nel mio mondo con queste mod attive contemporaneamente. DummyForge funziona anche da sola.
-[list]
-[*]Thorium Mod 1.7.3.0
-[*]Calamity Mod 2.2.4 — Ho provato anche a dare la [b]Nullification Pistol[/b] a un abitante.
-[*]AlchemistNPC Lite 1.9.9
-[*]Npcs Live In Evils 0.1.1
-[*]Bosses As NPCs 0.2.16
-[/list]
-
-[h2]Lingue[/h2]
-Con la [b]1.0.17[/b] ho aggiunto il tedesco, lo spagnolo, il francese, il portoghese brasiliano e il cinese semplificato alla forgia, all’editor degli abitanti e al catalogo. Con l’italiano e l’inglese siamo a sette lingue.
+[h2]Thank you 💛]
+Thank you to every subscriber and everyone who left a rating — your support keeps this little Geppetto workshop busy!

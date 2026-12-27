@@ -8,6 +8,11 @@ Mods: {
 				DisplayName: DummyForge
 				Tooltip: 右键点击以创建和管理居民
 			}
+
+			MannequinSoul: {
+				DisplayName: 人体模型之魂
+				Tooltip: 尚未获得生命的人体模型之魂
+			}
 		}
 
 		Tiles.ForgeTile.MapEntry: DummyForge
@@ -72,11 +77,20 @@ Mods: {
 			InvalidProfile: 所选物品中有一件不兼容。
 			MissingName: 请输入居民名称。
 			OutOfRange: 请靠近锻造台。
+			MannequinOutOfRange: 靠近人体模型。
 			SlotChanged: 此槽位已发生变化。请重试。
 			Busy: 请稍等片刻后重试。
 			Timeout: 服务器响应超时。请检查居民列表。
 			WrongItem: 此物品无法装备到该槽位。
 			EditorUnavailable: 当前游戏版本无法使用角色编辑器。
+			BestiaryTab: 图鉴信息
+			CharacterTab: 角色信息
+			BestiaryBiome: 生物群系
+			BestiaryBiomePlaceholder: 喜欢的生物群系（可选）
+			BestiaryDebuff: 减益抗性
+			BestiaryDebuffPlaceholder: 减益抗性（可选）
+			BestiaryDescription: 图鉴描述
+			BestiaryDescriptionPlaceholder: 图鉴描述（可选）
 		}
 	}
 }

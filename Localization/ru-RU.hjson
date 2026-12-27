@@ -1,0 +1,96 @@
+Mods: {
+	DummyForge: {
+		Resident: Житель
+		DefaultDialogue: Привет! Здесь приятно жить.
+
+		Items: {
+			ForgeItem: {
+				DisplayName: DummyForge
+				Tooltip: ПКМ — создать жителей и управлять ими
+			}
+
+			MannequinSoul: {
+				DisplayName: Душа манекена
+				Tooltip: Душа манекена, который ещё не ожил
+			}
+		}
+
+		Tiles.ForgeTile.MapEntry: DummyForge
+
+		Configs: {
+			ResidentConfig: {
+				DisplayName: Каталог жителей
+
+				SlotManager: {
+					Label: Ячейки жителей
+					Tooltip: Просматривайте жителей мира. Хозяин мира может освобождать ячейки; чтобы изменить жителя, взаимодействуйте с ним в мире.
+				}
+			}
+		}
+
+		UI: {
+			Wardrobe: DummyForge — Экипировка
+			Designer: Создать жителя
+			Residents: Жители
+			Close: Закрыть
+			CopyHelp: Выберите предмет в инвентаре и нажмите на ячейку, чтобы скопировать его.
+			RemoveHelp: ПКМ по ячейке — очистить её. Ваши предметы сохранятся.
+			Head: Голова
+			Body: Торс
+			Legs: Ноги
+			BaseStats: Базовые характеристики
+			Weak: Слабо
+			Strong: Сильно
+			Vanity: Внешний вид
+			AllOptional: Все ячейки необязательны. Броня и одежда меняют только внешний вид.
+			Dyes: Красители
+			Wings: Крылья
+			Trinket: Аксессуар
+			Weapon: Оружие
+			Optional: Необязательно
+			Create: Создать
+			Continue: Продолжить
+			Dialogue: Диалог
+			DialoguePlaceholder: Введите приветствие (необязательно)
+			Back: Назад
+			Working: Подождите...
+			Occupied: ячеек занято
+			Free: Свободная ячейка
+			ManageResidents: Управление жителями
+			ResidentCatalog: Каталог жителей
+			ReadOnlyCatalog: Каталог только для чтения
+			NotHost: Только хозяин мира может управлять жителями.
+			SlotDeleted: Житель удалён.
+			DeleteSlot: Удалить ячейку
+			EditResident: Изменить
+			SaveResident: Сохранить
+			Edited: Профиль обновлён.
+			NoResidents: Жители ещё не созданы.
+			WorldRequired: Войдите в мир, чтобы управлять жителями.
+			Reset: Сбросить
+			ConfirmReset: Подтвердить
+			ResetWarning: Подтвердите ещё раз, чтобы навсегда удалить этого жителя.
+			Created: Житель создан и заселён в свободный дом.
+			Full: Все 150 ячеек заняты. Сначала сбросьте одного жителя.
+			NoHouse: Подходящий свободный дом не найден.
+			NoNpcCapacity: В мире достигнут предел Terraria в 200 активных НПС. Жители делят его с обычными НПС, врагами, питомцами и НПС из других модов. Освободите ячейки НПС и попробуйте снова.
+			InvalidProfile: Один из выбранных предметов несовместим.
+			MissingName: Введите имя для жителя.
+			OutOfRange: Подойдите ближе к кузнице.
+			MannequinOutOfRange: Подойдите ближе к манекену.
+			SlotChanged: Эта ячейка изменилась. Попробуйте снова.
+			Busy: Подождите немного и попробуйте снова.
+			Timeout: Сервер не ответил вовремя. Проверьте список жителей.
+			WrongItem: Этот предмет нельзя экипировать в эту ячейку.
+			EditorUnavailable: Редактор персонажа недоступен в этой версии игры.
+			BestiaryTab: Инфо Бестиарий
+			CharacterTab: Инфо Персонаж
+			BestiaryBiome: Биом
+			BestiaryBiomePlaceholder: Предпочитаемый биом (необязательно)
+			BestiaryDebuff: Сопротивление дебаффам
+			BestiaryDebuffPlaceholder: Сопротивление дебаффам (необязательно)
+			BestiaryDescription: Описание бестиария
+			BestiaryDescriptionPlaceholder: Описание бестиария (необязательно)
+		}
+	}
+}
