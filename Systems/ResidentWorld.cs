@@ -6,10 +6,13 @@ using System.Reflection;
 using DummyForge.Content.Items;
 using DummyForge.Content.NPCs;
 using DummyForge.Content.Tiles;
+using DummyForge.UI;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.DataStructures;
+using Terraria.GameContent.Bestiary;
 using Terraria.GameContent.Tile_Entities;
+using Terraria.GameContent.UI.States;
 using Terraria.ID;
 using Terraria.Localization;
 using Terraria.ModLoader;
@@ -37,7 +40,6 @@ public sealed class ResidentWorld : ModSystem
         public Point16 Position;
         public int Slot;
         public ResidentProfile Profile;
-        public Point Home;
         public Player Player;
         public int Ticks;
     }
@@ -80,6 +82,9 @@ public sealed class ResidentWorld : ModSystem
         Array.Clear(LastRequest);
         Array.Clear(HasRequested);
         Pending.Clear();
+        for (int slot = 0; slot < Capacity; slot++)
+            NPCBestiaryVisibility(slot, false);
+        SyncBestiaryVisibility();
         if (!Main.dedServ)
             ModContent.GetInstance<UI.ForgeInterface>().Close();
     }
@@ -100,15 +105,129 @@ public sealed class ResidentWorld : ModSystem
         {
             int slot = entry.GetInt("slot");
             if (slot >= 0 && slot < Capacity)
+            {
                 Slots[slot] = ResidentProfile.Load(entry);
+                NPCBestiaryVisibility(slot, true);
+            }
         }
+        // Saved NPCs can already be present before world profiles are loaded.
+        foreach (NPC npc in Main.ActiveNPCs)
+            if (npc.ModNPC is ResidentNPC resident)
+                resident.ApplyDebuffResistances();
+        SyncBestiaryVisibility();
     }
 
     internal static void ReceiveSlot(int slot, ResidentProfile profile)
     {
         if (slot >= 0 && slot < Capacity)
+        {
             Slots[slot] = profile;
+            foreach (NPC npc in Main.ActiveNPCs)
+                if (npc.ModNPC is ResidentNPC resident && resident.Slot == slot)
+                    resident.ApplyDebuffResistances();
+            NPCBestiaryVisibility(slot, profile != null);
+            SyncBestiaryVisibility();
+        }
     }
+
+    internal static void NPCBestiaryVisibility(int slot, bool occupied)
+    {
+        // Resident entries stay visible in the bestiary even when the slot is
+        // unused: removing or hiding them made entries vanish from the grid
+        // after world reloads (the database rebuild dropped them for good).
+        // The sync below only ever adds the entries of occupied slots.
+    }
+
+    // The bestiary database is built once per game launch: tModLoader generates
+    // an entry for every registered ModNPC type, so all 150 resident types get
+    // one automatically (doll icon + our tags). Slots without a profile must
+    // not show up, so the sync removes those ghost entries; occupied slots keep
+    // their entry and are only patched in place — removing and re-adding an
+    // entry made the resident vanish from the grid. The rarity stars follow the
+    // rank ("weak-strong" slider): they are captured into the portrait element
+    // when the entry is created, so a rank change replaces that element with a
+    // fresh one carrying the new star count. _rankAtRegister starts at -1 so
+    // the first sync always refreshes the stars the auto-generated entry
+    // captured from the default rarity table.
+    private static readonly int[] _rankAtRegister = NewRankTracker();
+
+    private static int[] NewRankTracker()
+    {
+        int[] tracker = new int[Capacity];
+        Array.Fill(tracker, -1);
+        return tracker;
+    }
+
+    private static void SyncBestiaryVisibility()
+    {
+        if (Main.dedServ || Main.BestiaryDB == null)
+            return;
+        bool changed = false;
+        for (int slot = 0; slot < Capacity; slot++)
+        {
+            ResidentProfile profile = Slots[slot];
+            int index = -1;
+            for (int i = 0; i < Main.BestiaryDB.Entries.Count; i++)
+            {
+                if (Main.BestiaryDB.Entries[i].Icon is ResidentDollEntryIcon icon && icon.Slot == slot)
+                {
+                    index = i;
+                    break;
+                }
+            }
+            if (profile == null)
+            {
+                // Empty slot: drop the auto-generated ghost entry so the grid
+                // does not fill up with blank boxes. Unlock progress is keyed
+                // by NPC net id, never by the entry object, so nothing is lost
+                // should the slot be occupied again later.
+                if (index >= 0)
+                {
+                    Main.BestiaryDB.Entries.RemoveAt(index);
+                    _rankAtRegister[slot] = -1;
+                    changed = true;
+                }
+                continue;
+            }
+            int rank = profile.Rank;
+            int stars = ResidentNPC.BestiaryStars(rank);
+            ContentSamples.NpcBestiaryRarityStars[ResidentNPC.GetTypeForSlot(slot)] = stars;
+            if (index < 0)
+            {
+                // Occupied slot without an entry (e.g. created after its ghost
+                // was removed): register it exactly like the auto-generator
+                // does, source tag first so the page order matches.
+                BestiaryEntry entry = BestiaryEntry.TownNPC(ResidentNPC.GetTypeForSlot(slot));
+                entry.Info.Add(ModContent.GetInstance<DummyForgeMod>().ModSourceBestiaryInfoElement);
+                ResidentNPC.GetModNPCForSlot(slot).SetBestiary(Main.BestiaryDB, entry);
+                Main.BestiaryDB.Register(entry);
+                _rankAtRegister[slot] = rank;
+                changed = true;
+                continue;
+            }
+            if (_rankAtRegister[slot] != rank)
+            {
+                _rankAtRegister[slot] = rank;
+                BestiaryEntry entry = Main.BestiaryDB.Entries[index];
+                for (int i = 0; i < entry.Info.Count; i++)
+                {
+                    if (entry.Info[i] is NPCPortraitInfoElement)
+                    {
+                        entry.Info[i] = new NPCPortraitInfoElement(stars);
+                        changed = true;
+                        break;
+                    }
+                }
+            }
+        }
+        if (changed)
+            _bestiaryUiDirty = true;
+    }
+
+    // Set when SyncBestiaryVisibility changed the database; the bestiary UI is
+    // rebuilt once per frame instead of once per slot change (a joining client
+    // receives one packet per occupied slot).
+    private static bool _bestiaryUiDirty;
 
     private static bool RateLimited(int player)
     {
@@ -149,8 +268,9 @@ public sealed class ResidentWorld : ModSystem
             return ForgeResult.NoHouse;
 
         data.Id = Guid.NewGuid().ToString("N");
-        data.Home = home;
         Slots[available] = data;
+        NPCBestiaryVisibility(available, true);
+        SyncBestiaryVisibility();
         // The house is only assigned, not entered: the resident appears on the
         // ground beside the forge the player is standing at, and walks in from
         // there like any other town NPC.
@@ -164,7 +284,7 @@ public sealed class ResidentWorld : ModSystem
         }
 
         NPC npc = Main.npc[index];
-        npc.GivenName = data.Name;
+        npc.GivenName = "";
         npc.homeTileX = home.X;
         npc.homeTileY = home.Y;
         npc.homeless = false;
@@ -287,8 +407,9 @@ public sealed class ResidentWorld : ModSystem
             return ForgeResult.NoHouse;
 
         profile.Id = Guid.NewGuid().ToString("N");
-        profile.Home = home;
         Slots[available] = profile;
+        NPCBestiaryVisibility(available, true);
+        SyncBestiaryVisibility();
         // The resident slot is taken right away; the NPC itself appears when the
         // one-second brightening ends. The effect broadcast starts the client
         // animation in the same instant the countdown begins.
@@ -297,7 +418,6 @@ public sealed class ResidentWorld : ModSystem
             Position = mannequin,
             Slot = available,
             Profile = profile,
-            Home = home,
             Player = player,
             Ticks = MannequinTransformVisuals.Duration
         });
@@ -307,6 +427,11 @@ public sealed class ResidentWorld : ModSystem
 
     public override void PostUpdateNPCs()
     {
+        if (_bestiaryUiDirty)
+        {
+            _bestiaryUiDirty = false;
+            Main.BestiaryUI = new UIBestiaryTest(Main.BestiaryDB);
+        }
         // Fix housing for residents: if they are homeless but have an assigned home, force it back
         for (int i = 0; i < Main.maxNPCs; i++)
         {
@@ -315,16 +440,12 @@ public sealed class ResidentWorld : ModSystem
                 continue;
 
             ResidentNPC resident = npc.ModNPC as ResidentNPC;
-            if (resident?.Profile != null)
+            // Residents keep their house when they die and respawn: the NPC itself
+            // tracks homeTileX/Y, and this restores it if the NPC is homeless.
+            if (resident?.Profile != null && npc.homeless)
             {
-                // If the NPC is homeless and we have a saved home, restore it
-                if (npc.homeless && resident.Profile.Home != default)
-                {
-                    npc.homeTileX = resident.Profile.Home.X;
-                    npc.homeTileY = resident.Profile.Home.Y;
-                    npc.homeless = false;
-                    WorldGen.TownManager.SetRoom(npc.type, npc.homeTileX, npc.homeTileY);
-                }
+                npc.homeless = false;
+                WorldGen.TownManager.SetRoom(npc.type, npc.homeTileX, npc.homeTileY);
             }
         }
     }
@@ -366,11 +487,9 @@ public sealed class ResidentWorld : ModSystem
         }
 
         NPC npc = Main.npc[index];
-        npc.GivenName = entry.Profile.Name;
-        npc.homeTileX = entry.Home.X;
-        npc.homeTileY = entry.Home.Y;
+        npc.GivenName = "";
         npc.homeless = false;
-        WorldGen.TownManager.SetRoom(npc.type, entry.Home.X, entry.Home.Y);
+        WorldGen.TownManager.SetRoom(npc.type, npc.homeTileX, npc.homeTileY);
         DummyForgeMod.BroadcastSlot(entry.Slot, entry.Profile);
         if (Main.netMode == NetmodeID.Server)
             NetMessage.SendData(MessageID.SyncNPC, number: index);
@@ -528,6 +647,8 @@ public sealed class ResidentWorld : ModSystem
 
         int npcType = ResidentNPC.GetTypeForSlot(slot);
         Slots[slot] = null;
+        NPCBestiaryVisibility(slot, false);
+        SyncBestiaryVisibility();
         Main.townNPCCanSpawn[npcType] = false;
         if (WorldGen.prioritizedTownNPCType == npcType)
             WorldGen.prioritizedTownNPCType = 0;
@@ -573,11 +694,16 @@ public sealed class ResidentWorld : ModSystem
             NPC npc = Main.npc[i];
             if (!npc.active || npc.type != npcType || npc.ModNPC is not ResidentNPC resident || resident.ProfileId != id)
                 continue;
-            npc.GivenName = data.Name;
+            npc.GivenName = "";
+            resident.ApplyDebuffResistances();
             if (Main.netMode == NetmodeID.Server)
                 NetMessage.SendData(MessageID.SyncNPC, number: i);
         }
         DummyForgeMod.BroadcastSlot(slot, data);
+        // The bestiary entry of the slot is kept in place, but its rarity stars
+        // follow the rank slider: sync now so the change shows without waiting
+        // for a world reload or another slot operation.
+        SyncBestiaryVisibility();
         return ForgeResult.Edited;
     }
 }

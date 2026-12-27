@@ -167,7 +167,7 @@ public sealed class ForgeInterface : ModSystem
             LocalizedText confirmLabel = _editSlot >= 0
                 ? Language.GetText("Mods.DummyForge.UI.SaveResident")
                 : null;
-            _editor = new NativeResidentEditor(_draft, BackFromEditor, ConfirmResident, confirmLabel);
+            _editor = new NativeResidentEditor(_draft, BackFromEditor, ConfirmResident);
         }
         catch (Exception ex)
         {
@@ -184,6 +184,11 @@ public sealed class ForgeInterface : ModSystem
 
     private void BackFromEditor()
     {
+        // Editing an existing resident commits the draft as well, so leaving
+        // the editor with "Indietro" never loses the typed values: only "Crea"
+        // used to persist them.
+        if (_editSlot >= 0 && _draft != null && !string.IsNullOrWhiteSpace(_draft.Name))
+            DummyForgeMod.RequestEdit(BeginRequest(), _editSlot, _editId, _draft);
         _editor?.Capture();
         _editor?.Close();
         _editor = null;

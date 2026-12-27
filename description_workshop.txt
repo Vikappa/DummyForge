@@ -1,26 +1,38 @@
 [h1]DummyForge[/h1]
 
-I made DummyForge because I had a huge world and too few NPCs to fill it. I wanted to make creating an NPC as easy as dressing a mannequin. I couldn’t find a mod that felt right, so I took a page out of Geppetto’s book and brought the mannequins in my towns to life.
+DummyForge gives your towns a life of their own: it turns mannequins and forge-crafted dolls into real residents that walk around your houses, chat, defend themselves and show up in the bestiary. Everything is designed to be [b]easy, fast and immediate[/b]: dress a mannequin or craft the forge, pick a look, write a line or two of dialogue and your resident is alive. Jobs and bestiary info are there when you want them, and never get in the way when you don't.
 
-[h2]How to make a resident[/h2]
-[olist]
-[*]Craft a [b]DummyForge[/b] at a [b]Hellforge[/b] with 10 Souls of Light, 10 Souls of Night and 1 Mannequin. Make sure you have a vacant house.
-[*]Place the forge and right-click it. Pick an outfit from your inventory. You can mix armour and vanity items, add wings and up to three accessories, and dye each piece separately. You keep all your items.
-[*]Use the slider to set base attack and defence independently of the outfit. If you give your resident a weapon, they’ll draw it only in combat. They have unlimited ammo.
-[*]Select [b]Create[/b] to open Terraria's character creator. Pick a name, hairstyle and colours, then write what they'll say when you talk to them — up to six lines, said in rotation, one per conversation. Optionally fill in the [b]Home[/b] field (X, Y) to choose the house they respawn in when they die.
-[*]Fill in the [b]Info Bestiario[/b] tab to give your resident a bestiary entry: a favourite biome, debuff resistances and a description that shows on their bestiary page.
-[/olist]
+Two ways in, same result:
+[list]
+[*][b]DummyForge[/b] — craft it at a Hellforge with 10 Souls of Light, 10 Souls of Night and 1 Mannequin, place it, right-click and dress your resident from your own inventory (armour, vanity, wings, up to three accessories, each dyeable; you keep every item). Set base attack and defence with sliders, optionally assign a weapon (drawn only in combat, with unlimited ammo), then open Terraria's character creator for name, hair, colours and up to six dialogue lines said in rotation.
+[*][b]The Mannequin Soul[/b] — for the mannequins already placed in your town: craft the soul at a Hellforge with a Daybloom, a Soul of Night and a Soul of Light, equip it on a placed mannequin and close the panel. The mannequin becomes a resident wearing its outfit, wings and trinkets, right where it stood.
+[/list]
 
-To make changes later, talk to your resident and select [b]Edit[/b]. They’ll keep their home and their slot.
+Changes come just as fast: talk to a resident and pick [b]Edit[/b] (host only) to reopen the same wardrobe and designer, pre-filled; saving overwrites the slot in place.
 
-[h2]The Mannequin Soul[/h2]
-The [b]Mannequin Soul[/b] brings an already placed mannequin to life: equip the soul on it, close the panel and the mannequin becomes a resident wearing its outfit, wings and trinkets. Craft it at a Hellforge with a Daybloom, a Soul of Night and a Soul of Light.
+[h2]Optional: jobs[/h2]
+Every resident can take one of four optional jobs, or none at all. Assign one in the [b]Lavoro[/b] tab of the editor (at creation or later via Edit): a two-by-two grid of buttons — click a job to assign it, click it again to remove it, switch directly between jobs. The job name replaces the generic "Resident" tag everywhere: over the resident's head on mouse hover, on the map and minimap, and in the bestiary.
+[list]
+[*][b]Guide[/b] — opens the same recipe inspection menu the vanilla Guide uses: place a material and read every recipe that uses it, with required stations and conditions. The vanilla Guide's wall-of-flesh weakness does not apply to residents.
+[*][b]Nurse[/b] — heals you for silver, with the vanilla nurse pricing (missing health plus a surcharge per curable debuff, scaled by world progress and your shopping discount) and clears those debuffs.
+[*][b]Engineer[/b] — opens the reforge menu: drop an item in and reroll its prefix for silver, at the goblin's price (a third of the item value, with discounts applied).
+[*][b]Traveling Merchant[/b] — runs a personal shop that restocks once per day with the exact vanilla traveling-merchant algorithm (item pool, luck tiers, painting slot). Every merchant resident rolls an independent stock, so two merchants never share the same shelves.
+[/list]
+
+[h2]Optional: bestiary info[/h2]
+The [b]Info Bestiario[/b] tab fills the resident's bestiary page: a flavour description, a preferred biome shown as a tag, and up to eight debuff resistances with their real icons and tooltips. The page also carries the resident's actual name, their portrait with the doll marching inside the biome scene, and rarity stars that follow the weak–strong rank slider. All of it optional: an empty tab leaves a plain, still fully playable resident.
 
 [h2]Slots and multiplayer[/h2]
-Each world has [b]150 reusable slots[/b]. Residents share Terraria’s limit of 200 active NPCs with other townsfolk, enemies and pets. In multiplayer, the host manages residents and everyone can browse the catalogue under [b]Mod Configuration → DummyForge[/b].
+Each world has [b]150 reusable slots[/b]. Residents share Terraria's limit of 200 active NPCs with other townsfolk, enemies and pets. In multiplayer, the host manages residents and everyone can browse the catalogue under [b]Mod Configuration → DummyForge[/b].
 
-[h2]Mods I’ve played with[/h2]
-I’ve tested DummyForge in my world with these mods enabled together. DummyForge also works on its own.
+[h2]What's new in 1.2.0[/h2]
+[list]
+[*]Added bestiary management: full pages for created residents — real name, marching-doll portrait, description, debuff resistances with icons, preferred biome tag and rank stars.
+[*]Added jobs for created NPCs: Guide, Nurse, Engineer and Traveling Merchant, optional and switchable per resident from the new Lavoro tab.
+[/list]
+
+[h2]Mods I've played with[/h2]
+I've tested DummyForge in my world with these mods enabled together. DummyForge also works on its own.
 [list]
 [*]Thorium Mod 1.7.3.0
 [*]Calamity Mod 2.2.4 — I also tried giving a resident the [b]Nullification Pistol[/b].
@@ -30,7 +42,7 @@ I’ve tested DummyForge in my world with these mods enabled together. DummyForg
 [/list]
 
 [h2]Languages[/h2]
-In [b]1.0.18[/b] I added Russian, joining English, Italian, German, Spanish, French, Brazilian Portuguese and Simplified Chinese. In [b]1.0.21[/b] residents keep their assigned house when they die.
+Italian, English, German, Spanish, French, Brazilian Portuguese, Russian and Simplified Chinese.
 
 [h2]Thank you[/h2]
 Thank you to every subscriber and everyone who left a rating — your support keeps this little Geppetto workshop busy!

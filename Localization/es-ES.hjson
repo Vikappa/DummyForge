@@ -85,14 +85,19 @@ Mods: {
 			EditorUnavailable: El editor de personajes no está disponible en esta versión del juego.
 			BestiaryTab: Info Bestiario
 			CharacterTab: Info Personaje
+			WorkTab: Trabajo
+			JobGuide: Guía
+			JobNurse: Enfermera
+			JobEngineer: Ingeniero
+			JobMerchant: Mercader ambulante
 			BestiaryBiome: Bioma
 			BestiaryBiomePlaceholder: Bioma favorito (opcional)
+			BestiaryCancel: Anular
 			BestiaryDebuff: Resistencia Debuff
 			BestiaryDebuffPlaceholder: Resistencia debuff (opcional)
+			BestiaryDebuffResistances: Resistencias a debuffs
 			BestiaryDescription: Descripción Bestiario
 			BestiaryDescriptionPlaceholder: Descripción bestiario (opcional)
-			Home: Casa (X, Y)
-			HomePlaceholder: Introduce coordenadas (opcional)
 		}
 	}
 }

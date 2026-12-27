@@ -32,8 +32,25 @@ public sealed class ResidentProfile
     // resident's bestiary page (description, biome tag) and the profile.
     public string BestiaryBiome = "";
     public string BestiaryDescription = "";
+    // Stable buff keys, plus any unrecognized free text from older worlds.
     public List<string> DebuffResistances = new();
-    public Point Home = Point.Zero; // The house assigned to this resident (tile position)
+    // Optional work chosen in the "Lavoro" tab of the editor. JobNone keeps the
+    // generic resident label; any other value switches the name tag and the
+    // chat options to that job. Switching or clearing a job is just a field
+    // change on the profile, so every job setting stays idempotent.
+    public int Job;
+    public const int JobNone = 0;
+    public const int JobGuide = 1;
+    public const int JobNurse = 2;
+    public const int JobEngineer = 3;
+    public const int JobMerchant = 4;
+    // Transient daily stock state for the merchant job. Deliberately not
+    // serialized: like the vanilla traveling merchant the list is re-rolled
+    // each day (and after a reload), seeded per resident so that two merchant
+    // residents never end up with the same shop.
+    public int[] MerchantStock = Array.Empty<int>();
+    public bool MerchantWasDay;
+    public int MerchantGen;
     public int Hair;
     public string HairKey = "";
     public int SkinVariant = PlayerVariantID.MaleStarter;
@@ -139,6 +156,7 @@ public sealed class ResidentProfile
         BestiaryBiome = BestiaryBiome,
         BestiaryDescription = BestiaryDescription,
         DebuffResistances = DebuffResistances.ToList(),
+        Job = Job,
         Hair = Hair,
         HairKey = HairKey,
         SkinVariant = SkinVariant,
@@ -160,6 +178,14 @@ public sealed class ResidentProfile
         return clean.Trim();
     }
 
+    private static List<string> NormalizeResistances(IEnumerable<string> values) =>
+        values.Select(value => CleanText(value, NameLimit))
+            .Where(value => value.Length > 0)
+            .Select(ResidentDebuffs.Canonicalize)
+            .Distinct()
+            .Take(DebuffCountLimit)
+            .ToList();
+
     public bool Normalize()
     {
         Name = CleanText(Name, NameLimit);
@@ -171,10 +197,8 @@ public sealed class ResidentProfile
         // Bestiary info is optional; empty entries are dropped like dialogues.
         BestiaryBiome = CleanText(BestiaryBiome, NameLimit);
         BestiaryDescription = CleanText(BestiaryDescription, DialogueLimit);
-        DebuffResistances = DebuffResistances.Select(line => CleanText(line, NameLimit))
-            .Where(line => line.Length > 0)
-            .Take(DebuffCountLimit)
-            .ToList();
+        DebuffResistances = NormalizeResistances(DebuffResistances);
+        Job = Math.Clamp(Job, JobNone, JobMerchant);
         Hair = Math.Clamp(Hair, 0, HairLoader.Count - 1);
         HairKey = HairLoader.GetHair(Hair)?.FullName ?? "";
         SkinVariant = Math.Clamp(SkinVariant, 0, PlayerVariantID.Count - 1);
@@ -215,8 +239,7 @@ public sealed class ResidentProfile
         ["bestiaryBiome"] = BestiaryBiome,
         ["bestiaryDescription"] = BestiaryDescription,
         ["debuffResistances"] = DebuffResistances.ToList(),
-        ["homeX"] = Home.X,
-        ["homeY"] = Home.Y,
+        ["job"] = Job,
         ["hair"] = Hair,
         ["hairKey"] = HairKey,
         ["skinVariant"] = SkinVariant,
@@ -259,11 +282,11 @@ public sealed class ResidentProfile
         if (!string.IsNullOrEmpty(profile.HairKey))
             profile.Hair = ModContent.TryFind<ModHair>(profile.HairKey, out var modHair) ? modHair.Type : 0;
         profile.BestiaryBiome = tag.GetString("bestiaryBiome");
-        profile.Home = new Point(tag.GetInt("homeX"), tag.GetInt("homeY"));
         profile.BestiaryDescription = tag.GetString("bestiaryDescription");
-        var debuffResistances = tag.GetList<string>("debuffResistances");
-        if (debuffResistances.Count > 0)
-            profile.DebuffResistances = debuffResistances.ToList();
+        profile.DebuffResistances = NormalizeResistances(tag.GetList<string>("debuffResistances"));
+        // Worlds saved before the work release have no job key: they stay
+        // plain residents.
+        profile.Job = tag.ContainsKey("job") ? Math.Clamp(tag.GetInt("job"), JobNone, JobMerchant) : JobNone;
         // Worlds saved before the bestiary-info release have no bestiary keys;
         // the description can be seeded from the mod's vanilla flavor text key.
         if (string.IsNullOrWhiteSpace(profile.BestiaryDescription))
@@ -325,13 +348,12 @@ public sealed class ResidentProfile
         writer.Write(DebuffResistances.Count);
         foreach (string resistance in DebuffResistances)
             writer.Write(resistance);
-        writer.Write(Home.X);
-        writer.Write(Home.Y);
         writer.Write(Hair);
         writer.Write(HairKey);
         writer.Write((byte)SkinVariant);
         writer.Write(Male);
         writer.Write((byte)Rank);
+        writer.Write((byte)Job);
         foreach (Color color in Colors)
             writer.Write(color.PackedValue);
         for (int i = 0; i < 3; i++)
@@ -364,12 +386,13 @@ public sealed class ResidentProfile
         int debuffCount = Math.Clamp(reader.ReadInt32(), 0, 64);
         for (int i = 0; i < debuffCount; i++)
             profile.DebuffResistances.Add(reader.ReadString());
-        profile.Home = new Point(reader.ReadInt32(), reader.ReadInt32());
+        profile.DebuffResistances = NormalizeResistances(profile.DebuffResistances);
         profile.Hair = Math.Clamp(reader.ReadInt32(), 0, HairLoader.Count - 1);
         profile.HairKey = reader.ReadString();
         profile.SkinVariant = Math.Clamp((int)reader.ReadByte(), 0, PlayerVariantID.Count - 1);
         profile.Male = reader.ReadBoolean();
         profile.Rank = reader.ReadByte();
+        profile.Job = Math.Clamp((int)reader.ReadByte(), JobNone, JobMerchant);
         for (int i = 0; i < ColorCount; i++)
             profile.Colors[i] = new Color { PackedValue = reader.ReadUInt32() };
         for (int i = 0; i < 3; i++)

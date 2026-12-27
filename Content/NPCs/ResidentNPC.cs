@@ -8,6 +8,8 @@ using Microsoft.Xna.Framework.Graphics;
 using Terraria;
 using Terraria.GameContent;
 using Terraria.Audio;
+using Terraria.DataStructures;
+using Terraria.GameContent.Achievements;
 using Terraria.GameContent.Bestiary;
 using Terraria.ID;
 using Terraria.Localization;
@@ -35,6 +37,7 @@ public sealed class ResidentNPC : ModNPC
     private static readonly Item EmptyHand = new();
 
     internal ResidentWeapon CombatWeapon => _combatWeapon;
+    internal int Slot => _slot;
     internal string ProfileId => Profile?.Id ?? "";
     internal bool IsAttacking => NPC.ai[0] is 10f or 12f or 14f or 15f;
 
@@ -46,25 +49,114 @@ public sealed class ResidentNPC : ModNPC
     // Each type needs a distinct registered housing index. Use existing vanilla asset
     // paths to reserve the indices; ResidentHeadSystem supplies each resident's portrait.
     public override string HeadTexture => $"Terraria/Images/Item_{_slot + 1}";
-    public override LocalizedText DisplayName => Language.GetOrRegister("Mods.DummyForge.Resident", () => "Resident");
+    public override LocalizedText DisplayName => JobLabel(Profile?.Job ?? ResidentProfile.JobNone);
+
+    // The name tag above the resident ("Abitante" by default, or the job name
+    // while a job is selected). Resolved from the live profile so switching or
+    // clearing a job in the editor changes the tag immediately.
+    internal static LocalizedText JobLabel(int job) => job switch
+    {
+        ResidentProfile.JobGuide => Language.GetOrRegister("Mods.DummyForge.UI.JobGuide", () => "Guide"),
+        ResidentProfile.JobNurse => Language.GetOrRegister("Mods.DummyForge.UI.JobNurse", () => "Nurse"),
+        ResidentProfile.JobEngineer => Language.GetOrRegister("Mods.DummyForge.UI.JobEngineer", () => "Engineer"),
+        ResidentProfile.JobMerchant => Language.GetOrRegister("Mods.DummyForge.UI.JobMerchant", () => "Traveling Merchant"),
+        _ => Language.GetOrRegister("Mods.DummyForge.Resident", () => "Resident")
+    };
+
+    // The full display string every vanilla name surface shows for a resident
+    // ("Ignazio (Mercante Ambulante)", or "Ignazio (Abitante)" with no job):
+    // the given name is cleared so hover and map labels fall through to the
+    // job-aware type name, and the bestiary nameplate uses the same string.
+    internal static string DisplayNameString(ResidentProfile profile)
+        => $"{profile?.Name ?? ""} ({JobLabel(profile?.Job ?? ResidentProfile.JobNone).Value})";
+
+    // Vanilla name surfaces (mouse hover text, map and minimap labels) read
+    // TypeName or GivenOrTypeName. With the given name cleared they resolve to
+    // the display string above, live after every job change.
+    public override void ModifyTypeName(ref string typeName) => typeName = DisplayNameString(Profile);
     protected override bool CloneNewInstances => true;
     internal ResidentProfile _profile => ResidentWorld.Get(_slot);
     internal ResidentProfile Profile => _profile;
 
-    // The bestiary page of a resident: the description typed in the "Info
-    // Bestiario" tab shows as the entry's flavor text, and the preferred
-    // biome shows as a tag at the bottom, next to the source-mod tag that
-    // tModLoader adds automatically for every ModNPC.
+    // The bestiary page of a resident, in column order: the name plate with
+    // the resident's actual name, the portrait box (preferred biome artwork
+    // filling it with the doll marching inside, or just the doll when no
+    // biome is set), the flavor text description, the debuff resistances with
+    // their icons, the DummyForge source tag added by tModLoader, and the
+    // preferred biome tag with artwork. The icon of the entry is the
+    // full-body doll, since the default NPC-sprite icon would draw nothing
+    // (PreDraw returns false).
     public override void SetBestiary(BestiaryDatabase database, BestiaryEntry bestiaryEntry)
     {
         int slot = _slot;
         bestiaryEntry.AddTags(
             new ResidentDescriptionTag(() => ResidentWorld.Get(slot)?.BestiaryDescription ?? ""),
+            new ResidentDebuffTag(() => ResidentWorld.Get(slot)?.DebuffResistances ?? new List<string>()),
             new ResidentBiomeTag(() => ResidentWorld.Get(slot)?.BestiaryBiome ?? ""));
+        bestiaryEntry.Icon = new ResidentDollEntryIcon(slot);
+        for (int i = 0; i < bestiaryEntry.Info.Count; i++)
+        {
+            if (bestiaryEntry.Info[i] is NamePlateInfoElement)
+            {
+                bestiaryEntry.Info[i] = new ResidentNameElement(() => ResidentWorld.Get(slot) is ResidentProfile p ? DisplayNameString(p) : "");
+                break;
+            }
+        }
+    }
+
+    // OnSpawn runs after the other mods' SetDefaults. Track only immunities
+    // that were absent before we applied this resident's profile.
+    private ResidentProfile _resistanceProfile;
+    private List<int> _grantedImmunities;
+
+    public override void OnSpawn(IEntitySource source) => ApplyDebuffResistances();
+
+    // Loaded NPCs and multiplayer clients can receive the profile later.
+    // ResetEffects precedes Terraria's buff flags and damage-over-time pass.
+    public override void ResetEffects() => ApplyDebuffResistances();
+
+    internal void ApplyDebuffResistances()
+    {
+        ResidentProfile profile = Profile;
+        if (profile == _resistanceProfile)
+            return;
+        _resistanceProfile = profile;
+        if (_grantedImmunities != null)
+        {
+            foreach (int id in _grantedImmunities)
+                NPC.buffImmune[id] = false;
+            _grantedImmunities.Clear();
+        }
+        if (profile == null)
+            return;
+        foreach (string resistance in profile.DebuffResistances)
+        {
+            int id = ResidentDebuffs.Resolve(resistance);
+            if (id < 0 || id >= NPC.buffImmune.Length)
+                continue;
+            if (!NPC.buffImmune[id])
+            {
+                NPC.buffImmune[id] = true;
+                (_grantedImmunities ??= new()).Add(id);
+            }
+
+            // FindBuffIndex hides immune buffs. DelBuff shifts slots and
+            // synchronizes the remaining effects from the server.
+            if (Main.netMode != NetmodeID.MultiplayerClient)
+                for (int i = NPC.maxBuffs - 1; i >= 0; i--)
+                    if (NPC.buffType[i] == id)
+                        NPC.DelBuff(i);
+        }
     }
 
     private static string SlotName(int slot) => $"Resident{slot + 1:D2}";
-    public static int GetTypeForSlot(int slot) => ModContent.GetInstance<DummyForgeMod>().Find<ModNPC>(SlotName(slot)).Type;
+    public static int GetTypeForSlot(int slot) => GetModNPCForSlot(slot).Type;
+
+    // The bestiary rarity stars of a resident follow the rank set with the
+    // "weak-strong" slider: 0..MaxRank maps to 0..5 filled stars.
+    internal static int BestiaryStars(int rank)
+        => Math.Clamp((rank * 5 + ResidentProfile.MaxRank / 2) / ResidentProfile.MaxRank, 0, 5);
+    internal static ModNPC GetModNPCForSlot(int slot) => ModContent.GetInstance<DummyForgeMod>().Find<ModNPC>(SlotName(slot));
 
     public override ModNPC Clone(NPC newEntity)
     {
@@ -77,6 +169,8 @@ public sealed class ResidentNPC : ModNPC
         clone._useSerial = 0;
         clone._chatRotation = 0;
         clone._wasAttacking = false;
+        clone._resistanceProfile = null;
+        clone._grantedImmunities = null;
         clone._lastHybridShot = -1;
         clone._receivedCombat = null;
         return clone;
@@ -143,10 +237,26 @@ public sealed class ResidentNPC : ModNPC
     // Host-only "Modifica" option shown beside the resident's dialogue in the
     // native chat window. It opens the same wardrobe/designer flow used for the
     // first creation, pre-filled with this resident; saving overwrites the slot
-    // in place. Guests only see the dialogue.
+    // in place. Guests only see the dialogue. With a job selected the job
+    // action takes the first button and the editor moves to the second.
     public override void SetChatButtons(ref string button, ref string button2)
     {
-        if (ResidentWorld.CanManage(Main.LocalPlayer))
+        bool canManage = ResidentWorld.CanManage(Main.LocalPlayer);
+        int job = Profile?.Job ?? ResidentProfile.JobNone;
+        if (job != ResidentProfile.JobNone)
+        {
+            button = job switch
+            {
+                ResidentProfile.JobGuide => Lang.inter[25].Value,
+                ResidentProfile.JobNurse => NurseButtonLabel(),
+                ResidentProfile.JobEngineer => Lang.inter[19].Value,
+                ResidentProfile.JobMerchant => Lang.inter[28].Value,
+                _ => ""
+            };
+            button2 = canManage ? Language.GetTextValue("Mods.DummyForge.UI.EditResident") : "";
+            return;
+        }
+        if (canManage)
         {
             button = Language.GetTextValue("Mods.DummyForge.UI.EditResident");
             button2 = "";
@@ -155,18 +265,175 @@ public sealed class ResidentNPC : ModNPC
 
     public override void OnChatButtonClicked(bool firstButton, ref string shopName)
     {
+        int job = Profile?.Job ?? ResidentProfile.JobNone;
         if (!firstButton)
+        {
+            // With a job selected the editor sits on the second button.
+            if (job != ResidentProfile.JobNone && ResidentWorld.CanManage(Main.LocalPlayer))
+                OpenEditor();
             return;
+        }
+        switch (job)
+        {
+            case ResidentProfile.JobGuide:
+                // The same recipe inspection the vanilla guide opens. The
+                // wall-of-flesh death the guide suffers is a vanilla type-22
+                // script and never touches residents.
+                Main.playerInventory = true;
+                Main.npcChatText = "";
+                Main.InGuideCraftMenu = true;
+                SoundEngine.PlaySound(in SoundID.MenuOpen);
+                break;
+            case ResidentProfile.JobNurse:
+                HealAsNurse();
+                break;
+            case ResidentProfile.JobEngineer:
+                // The reforge menu is flag-driven; the vanilla type check in
+                // the click handler only gates the goblin itself.
+                Main.playerInventory = true;
+                Main.npcChatText = "";
+                Main.InReforgeMenu = true;
+                SoundEngine.PlaySound(in SoundID.MenuOpen);
+                break;
+            case ResidentProfile.JobMerchant:
+                // Returning a shop name makes the loader bridge open the shop
+                // UI for this resident's own daily stock.
+                shopName = ResidentMerchantShop.ShopName;
+                break;
+            default:
+                if (ResidentWorld.CanManage(Main.LocalPlayer))
+                    OpenEditor();
+                break;
+        }
+    }
+
+    // The vanilla click handler keeps reading talkNPC after this callback
+    // returns, so close the chat and open the editor on a later main-thread
+    // action instead of mutating the chat state re-entrantly.
+    private void OpenEditor()
+    {
         int slot = _slot;
-        // The vanilla click handler keeps reading talkNPC after this callback
-        // returns, so close the chat and open the editor on a later main-thread
-        // action instead of mutating the chat state re-entrantly.
         Main.QueueMainThreadAction(() =>
         {
             Main.LocalPlayer.SetTalkNPC(-1);
             Main.npcChatText = "";
             ModContent.GetInstance<ForgeInterface>().OpenEdit(slot);
         });
+    }
+
+    // The merchant shop of this slot joins the tModLoader shop database once
+    // per world load, like any other NPC shop.
+    public override void AddShops() => ResidentMerchantShop.RegisterForSlot(_slot);
+
+    // Vanilla nurse button label: "Heal" plus the price split into coins and
+    // named exactly like the vanilla chat window does.
+    private static string NurseButtonLabel()
+    {
+        int price = NursePrice(Main.LocalPlayer);
+        int gold = 0, silver = 0, middle = 0, copper = 0;
+        if (price >= 1000000)
+        {
+            gold = price / 1000000;
+            price -= gold * 1000000;
+        }
+        if (price >= 10000)
+        {
+            silver = price / 10000;
+            price -= silver * 10000;
+        }
+        if (price >= 100)
+        {
+            middle = price / 100;
+            price -= middle * 100;
+        }
+        if (price >= 1)
+            copper = price;
+        string coins = "";
+        if (gold > 0)
+            coins += gold + " " + Lang.inter[15].Value + " ";
+        if (silver > 0)
+            coins += silver + " " + Lang.inter[16].Value + " ";
+        if (middle > 0)
+            coins += middle + " " + Lang.inter[17].Value + " ";
+        if (copper > 0)
+            coins += copper + " " + Lang.inter[18].Value + " ";
+        string label = Lang.inter[54].Value;
+        return coins == "" ? label : label + " (" + coins.Substring(0, coins.Length - 1) + ")";
+    }
+
+    // Vanilla nurse pricing (GUIChatDrawInner): missing health plus 100 per
+    // curable debuff, scaled by world progress, expert mode and the player's
+    // shopping discount.
+    private static int NursePrice(Player player)
+    {
+        int price = player.statLifeMax2 - player.statLife;
+        for (int i = 0; i < player.buffType.Length; i++)
+        {
+            int buff = player.buffType[i];
+            if (buff >= 0 && buff < Main.debuff.Length && Main.debuff[buff] && player.buffTime[i] > 60 &&
+                !BuffID.Sets.NurseCannotRemoveDebuff[buff])
+                price += 100;
+        }
+        if (NPC.downedGolemBoss)
+            price *= 200;
+        else if (NPC.downedPlantBoss)
+            price *= 150;
+        else if (NPC.downedMechBossAny)
+            price *= 100;
+        else if (Main.hardMode)
+            price *= 60;
+        else if (NPC.downedBoss3 || NPC.downedQueenBee)
+            price *= 25;
+        else if (NPC.downedBoss2)
+            price *= 10;
+        else if (NPC.downedBoss1)
+            price *= 3;
+        if (Main.expertMode)
+            price *= 2;
+        price = (int)(price * player.currentShoppingSettings.PriceAdjustment);
+        return Math.Max(price, 0);
+    }
+
+    // Vanilla nurse click: pay the price, heal the missing health, clear the
+    // curable debuffs and answer with the vanilla nurse lines.
+    private static void HealAsNurse()
+    {
+        Player player = Main.LocalPlayer;
+        int health = player.statLifeMax2 - player.statLife;
+        int price = NursePrice(player);
+        if (price <= 0)
+        {
+            // Vanilla "nothing to heal" answer.
+            Main.npcChatText = Lang.dialog(55 + Main.rand.Next(3));
+            return;
+        }
+        if (!player.BuyItem(price))
+        {
+            Main.npcChatText = Lang.dialog(52 + Main.rand.Next(3));
+            return;
+        }
+        AchievementsHelper.HandleNurseService(price);
+        SoundEngine.PlaySound(in SoundID.Item4);
+        player.HealEffect(health);
+        if (player.statLife < player.statLifeMax2 * 0.25)
+            Main.npcChatText = Lang.dialog(227);
+        else if (player.statLife < player.statLifeMax2 * 0.5)
+            Main.npcChatText = Lang.dialog(228);
+        else if (player.statLife < player.statLifeMax2 * 0.75)
+            Main.npcChatText = Lang.dialog(229);
+        else
+            Main.npcChatText = Lang.dialog(230);
+        player.statLife += health;
+        for (int i = 0; i < player.buffType.Length; i++)
+        {
+            int buff = player.buffType[i];
+            if (buff >= 0 && buff < Main.debuff.Length && Main.debuff[buff] && player.buffTime[i] > 0 &&
+                !BuffID.Sets.NurseCannotRemoveDebuff[buff])
+            {
+                player.DelBuff(i);
+                i = -1;
+            }
+        }
     }
 
     private void EnsureCombatProfile()
@@ -291,10 +558,13 @@ public sealed class ResidentNPC : ModNPC
         ResidentProfile profile = Profile;
         if (profile == null)
             return;
-        if (NPC.GivenName != profile.Name)
+        // Vanilla name surfaces must fall through to the job-aware type name,
+        // so the given name stays empty; clear whatever an older world saved.
+        if (NPC.GivenName.Length != 0)
         {
-            NPC.GivenName = profile.Name;
-            NPC.netUpdate = true;
+            NPC.GivenName = "";
+            if (Main.netMode != NetmodeID.MultiplayerClient)
+                NPC.netUpdate = true;
         }
         if (_combatWeapon is not { Enabled: true } weapon)
             return;
@@ -512,25 +782,37 @@ public sealed class ResidentNPC : ModNPC
         }
         using (new Main.CurrentPlayerOverride(_visual))
         {
-            _visual.ResetEffects();
-            _visual.ResetVisibleAccessories();
-            _visual.UpdateDyes();
-            _visual.DisplayDollUpdate();
-            _visual.UpdateSocialShadow();
-            if (armed)
+            // Same guard as the bestiary doll: PlayerFrame skips its frame
+            // logic (including the leg cycle) while the game is paused, so run
+            // the update unpaused and restore the flag right after.
+            bool paused = Main.gamePaused;
+            Main.gamePaused = false;
+            try
             {
-                using var scope = new ResidentCombatSystem.OwnerScope(this, _visual);
-                _visual.PlayerFrame();
-                Main.GetItemDrawFrame(weapon.Item.type, out _, out Rectangle frame);
-                _visual.ItemCheck_ApplyUseStyle(0f, weapon.Item, frame);
-                Main.PlayerRenderer.DrawPlayer(Main.Camera, _visual, _visual.position + new Vector2(0, NPC.gfxOffY),
-                    0f, _visual.fullRotationOrigin);
+                _visual.ResetEffects();
+                _visual.ResetVisibleAccessories();
+                _visual.UpdateDyes();
+                _visual.DisplayDollUpdate();
+                _visual.UpdateSocialShadow();
+                if (armed)
+                {
+                    using var scope = new ResidentCombatSystem.OwnerScope(this, _visual);
+                    _visual.PlayerFrame();
+                    Main.GetItemDrawFrame(weapon.Item.type, out _, out Rectangle frame);
+                    _visual.ItemCheck_ApplyUseStyle(0f, weapon.Item, frame);
+                    Main.PlayerRenderer.DrawPlayer(Main.Camera, _visual, _visual.position + new Vector2(0, NPC.gfxOffY),
+                        0f, _visual.fullRotationOrigin);
+                }
+                else
+                {
+                    _visual.PlayerFrame();
+                    Main.PlayerRenderer.DrawPlayer(Main.Camera, _visual, _visual.position + new Vector2(0, NPC.gfxOffY),
+                        0f, _visual.fullRotationOrigin);
+                }
             }
-            else
+            finally
             {
-                _visual.PlayerFrame();
-                Main.PlayerRenderer.DrawPlayer(Main.Camera, _visual, _visual.position + new Vector2(0, NPC.gfxOffY),
-                    0f, _visual.fullRotationOrigin);
+                Main.gamePaused = paused;
             }
         }
     }

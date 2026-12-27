@@ -85,14 +85,19 @@ Mods: {
 			EditorUnavailable: Редактор персонажа недоступен в этой версии игры.
 			BestiaryTab: Инфо Бестиарий
 			CharacterTab: Инфо Персонаж
+			WorkTab: Работа
+			JobGuide: Проводник
+			JobNurse: Медсестра
+			JobEngineer: Инженер
+			JobMerchant: Странствующий торговец
 			BestiaryBiome: Биом
 			BestiaryBiomePlaceholder: Предпочитаемый биом (необязательно)
+			BestiaryCancel: Отмена
 			BestiaryDebuff: Сопротивление дебаффам
 			BestiaryDebuffPlaceholder: Сопротивление дебаффам (необязательно)
+			BestiaryDebuffResistances: Сопротивление дебаффам
 			BestiaryDescription: Описание бестиария
 			BestiaryDescriptionPlaceholder: Описание бестиария (необязательно)
-			Home: Дом (X, Y)
-			HomePlaceholder: Введите координаты (необязательно)
 		}
 	}
 }

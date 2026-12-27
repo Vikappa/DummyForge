@@ -85,14 +85,19 @@ Mods: {
 			EditorUnavailable: The character editor is unavailable in this game version.
 			BestiaryTab: Bestiary Info
 			CharacterTab: Character Info
+			WorkTab: Work
+			JobGuide: Guide
+			JobNurse: Nurse
+			JobEngineer: Engineer
+			JobMerchant: Traveling Merchant
 			BestiaryBiome: Biome
 			BestiaryBiomePlaceholder: Favorite biome (optional)
+			BestiaryCancel: Cancel
 			BestiaryDebuff: Debuff Resistance
 			BestiaryDebuffPlaceholder: Debuff resistance (optional)
+			BestiaryDebuffResistances: Debuff Resistances
 			BestiaryDescription: Bestiary Description
 			BestiaryDescriptionPlaceholder: Bestiary description (optional)
-			Home: Home (X, Y)
-			HomePlaceholder: Enter coordinates (optional)
 		}
 	}
 }

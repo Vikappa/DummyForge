@@ -1,15 +1,11 @@
-DummyForge makes creating townspeople as easy as dressing a mannequin.
+DummyForge brings mannequins to life as town residents: easy, fast and immediate. Craft the forge at a Hellforge (10 Souls of Light, 10 Souls of Night, 1 Mannequin), dress your resident from your own inventory, set stats and dialogue — or equip the Mannequin Soul on an already placed mannequin and close the panel: it becomes a resident wearing its outfit.
 
-Craft a DummyForge at a Hellforge with 10 Souls of Light, 10 Souls of Night and 1 Mannequin. Right-click it, pick an outfit, set base stats, maybe assign a weapon — then name your resident, choose their look and write up to six dialogue lines they'll say in rotation.
+Jobs and bestiary info are optional extras. In the Lavoro tab, give a resident one of four jobs: Guide (recipe inspection menu), Nurse (heals and cures debuffs for silver), Engineer (reforge menu at the goblin's price) or Traveling Merchant (a personal shop restocked daily with the vanilla merchant algorithm). Click a job again to remove it; the job name shows over the resident, on the map and in the bestiary. The Info Bestiario tab fills the resident's bestiary page: description, preferred biome and debuff resistances.
 
-Each world has 150 reusable slots. In multiplayer, the host manages residents and everyone can browse the catalogue. Residents keep their assigned home even when they die.
+Each world has 150 reusable slots. In multiplayer, the host manages residents and everyone can browse the catalogue.
 
-NEW: the Mannequin Soul brings an already placed mannequin to life. Equip it, close the panel, and your mannequin becomes a resident wearing whatever it had on.
+What's new in 1.2.0: added bestiary management and jobs for created NPCs.
 
-I tested DummyForge with Thorium, Calamity, AlchemistNPC Lite, Npcs Live In Evils and Bosses As NPCs. All optional.
-
-8 languages: English, Italiano, Deutsch, Español, Français, Português (BR), Русский, 简体中文.
-
-What's new in 1.0.21: a Home field in the character editor. Enter the coordinates of a house and the resident respawns in it after death. 1.0.20 added a Bestiary tab: favourite biome, debuff resistances and a bestiary description.
+Tested with Thorium, Calamity, AlchemistNPC Lite, Npcs Live In Evils and Bosses As NPCs — all optional. 8 languages: English, Italiano, Deutsch, Español, Français, Português (BR), Русский, 简体中文.
 
 Thank you to every subscriber and everyone who left a rating — your support keeps this little Geppetto workshop busy!
