@@ -3,3 +3,13 @@ DummyForge 1.0.21
 - Added a Home field to the resident editor: assign a specific house to a resident by entering its coordinates (X, Y). When the resident dies, they now respawn in their assigned home instead of the first available house. The home is saved in the world file and synced in multiplayer.
 
 - Aggiunto un campo Casa all'editor degli abitanti: assegna una casa specifica a un abitante inserendo le sue coordinate (X, Y). Quando l'abitante muore, ora riappare nella casa assegnata invece della prima casa disponibile. La casa viene salvata nel file del mondo e sincronizzata in multiplayer.
+
+DummyForge 1.0.20
+
+- Added a "Bestiary Info" tab to the resident editor: fill in the favorite biome, debuff resistances and a bestiary description. The description shows as the bestiary page's flavor text and the biome as a tag at the bottom of the page, next to the DummyForge source tag. The bestiary page now appears for every resident once the player has talked to them.
+
+- Added the bestiary info keys to the resident saves. Worlds saved with earlier versions keep loading normally; their bestiary description stays empty until filled in the editor.
+
+- Aggiunta una scheda "Info Bestiario" all'editor degli abitanti: inserisci bioma preferito, resistenze ai debuff e una descrizione del bestiario. La descrizione appare come testo flavor della pagina del bestiario e il bioma come etichetta in fondo alla pagina, accanto al tag di origine DummyForge. La pagina del bestiario ora appare per ogni abitante quando il giocatore gli parla.
+
+- Aggiunte le voci del bestiario ai salvataggi degli abitanti. I mondi salvati con le versioni precedenti caricano normalmente; la loro descrizione del bestiario resta vuota finché non viene inserita nell'editor.
