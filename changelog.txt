@@ -1,5 +1,5 @@
 DummyForge 1.0.21
 
-- Added a Home field to the resident editor: assign a specific house to a resident by entering its coordinates (X, Y). When the resident dies, they now respawn in their assigned home instead of the first available house.
+- Added a Home field to the resident editor: assign a specific house to a resident by entering its coordinates (X, Y). When the resident dies, they now respawn in their assigned home instead of the first available house. The home is saved in the world file and synced in multiplayer.
 
-- Aggiunto un campo Casa all'editor degli abitanti: assegna una casa specifica a un abitante inserendo le sue coordinate (X, Y). Quando l'abitante muore, ora riappare nella casa assegnata invece della prima casa disponibile.
+- Aggiunto un campo Casa all'editor degli abitanti: assegna una casa specifica a un abitante inserendo le sue coordinate (X, Y). Quando l'abitante muore, ora riappare nella casa assegnata invece della prima casa disponibile. La casa viene salvata nel file del mondo e sincronizzata in multiplayer.
