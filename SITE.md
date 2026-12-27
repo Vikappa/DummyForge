@@ -21,3 +21,7 @@ In the repository, open **Settings → Pages → Build and deployment → Source
 Expected default URL: https://vikappa.github.io/DummyForge/
 
 No Node, dependencies or build step required.
+
+## Branch-publishing fallback
+
+If Pages is configured to deploy from the root of the `site` branch rather than GitHub Actions, the root `index.html` redirects to `src/`. This keeps the website reachable without duplicating HTML. Prefer GitHub Actions as the Pages source to serve the site directly at its root URL.
