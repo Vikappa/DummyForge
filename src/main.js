@@ -29,7 +29,7 @@ if (lightbox && typeof lightbox.showModal === "function") {
       event.preventDefault();
       photo.src = link.href;
       photo.alt = link.querySelector("img").alt;
-      caption.textContent = link.closest("figure").querySelector("figcaption strong").textContent;
+      caption.hidden = true;
       lightbox.showModal();
     });
   });
