@@ -1,27 +1,24 @@
 # DummyForge website
 
-Static GitHub Pages landing page for [DummyForge](https://github.com/Vikappa/DummyForge). Hosted from the `site` branch.
+Static GitHub Pages landing page for [DummyForge](https://github.com/Vikappa/DummyForge), hosted from the `site` branch.
 
 ## Structure
 
-- `src/index.html`: content, semantics and SEO metadata.
-- `src/styles.css`: responsive layout and theme.
-- `src/main.js`: mobile navigation and dynamic footer year.
-- `src/assets/`: local image assets sourced from the mod.
-- `.github/workflows/deploy-site.yml`: deploys `src/` to GitHub Pages on pushes to `site`.
+- `src/`: the website, including HTML, CSS, JS, assets, verification file, sitemap and llms.txt. Edit files here.
+- Root HTML files: compatibility redirects from the old URL paths to their canonical equivalents under `src/`.
+- Root `sitemap.xml`: sitemap index pointing at `src/sitemap.xml`.
+- `.github/workflows/deploy-site.yml`: stages only the site files and redirects at their public paths; no mod code in the Actions artifact.
 
 ## Local preview
 
-Run `python3 -m http.server 8000 -d src`, then open http://localhost:8000.
+Run `python3 -m http.server 8000` from the repository root, then open http://localhost:8000/src/.
 
-## Enable GitHub Pages
+## Deploy
 
-In the repository, open **Settings → Pages → Build and deployment → Source** and select **GitHub Actions**. The workflow will publish the `src/` directory on the next push to `site`, or manually via **Actions → Deploy DummyForge website to GitHub Pages → Run workflow**.
+In **Settings → Pages → Build and deployment → Source**, prefer **GitHub Actions**. The workflow publishes the same URL layout as the branch-publishing fallback; the canonical pages, sitemap and assets remain under `/DummyForge/src/` either way. The repository root redirects to the site, and the previous root-level guide URLs redirect to their canonical counterparts.
 
-Expected default URL: https://vikappa.github.io/DummyForge/
+Canonical home: https://vikappa.github.io/DummyForge/src/
 
-No Node, dependencies or build step required.
+Sitemap: https://vikappa.github.io/DummyForge/src/sitemap.xml (also reachable via the sitemap index at https://vikappa.github.io/DummyForge/sitemap.xml).
 
-## Branch-publishing fallback
-
-If Pages is configured to deploy from the root of the `site` branch rather than GitHub Actions, the root `index.html` redirects to `src/`. This keeps the website reachable without duplicating HTML. Prefer GitHub Actions as the Pages source to serve the site directly at its root URL.
+Search Console: the project root URL-prefix property includes all these URLs; an existing `/src/` property can submit the canonical sitemap directly. Verification files at both paths are preserved. No Node or external build dependency required.

@@ -3,10 +3,10 @@
 > Free Terraria tModLoader mod for creating custom town NPCs and animating mannequins.
 
 ## Official resources
-- [Homepage](https://vikappa.github.io/DummyForge/)
+- [Homepage](https://vikappa.github.io/DummyForge/src/)
 - [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3860600067)
 - [Source code](https://github.com/Vikappa/DummyForge)
-- [DummyForge FAQ – Terraria Custom NPCs](https://vikappa.github.io/DummyForge/faq.html)
-- [How to create custom NPCs in Terraria](https://vikappa.github.io/DummyForge/custom-npcs.html)
-- [How to turn a mannequin into an NPC in Terraria](https://vikappa.github.io/DummyForge/mannequin-to-npc.html)
-- [How to populate empty Terraria towns with NPCs](https://vikappa.github.io/DummyForge/populate-towns.html)
+- [DummyForge FAQ – Terraria Custom NPCs](https://vikappa.github.io/DummyForge/src/faq.html)
+- [How to create custom NPCs in Terraria](https://vikappa.github.io/DummyForge/src/custom-npcs.html)
+- [How to turn a mannequin into an NPC in Terraria](https://vikappa.github.io/DummyForge/src/mannequin-to-npc.html)
+- [How to populate empty Terraria towns with NPCs](https://vikappa.github.io/DummyForge/src/populate-towns.html)
