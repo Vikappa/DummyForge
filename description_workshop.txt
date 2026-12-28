@@ -1,4 +1,4 @@
-[h1]DummyForge — English[/h1]
+[h1]DummyForge[/h1]
 
 I started DummyForge because my world was enormous and there were never enough NPCs to fill my towns. I wanted creating an NPC to be as easy as dressing a mannequin. So I took a page out of Geppetto's book and brought my mannequins to life.
 
@@ -65,7 +65,7 @@ DummyForge has no mandatory dependencies. I've tested it in my own world alongsi
 
 [hr][/hr]
 
-[h1]DummyForge — Italiano[/h1]
+[h1]DummyForge[/h1]
 
 Ho creato DummyForge perché il mio mondo era enorme e non avevo abbastanza PNG per popolare le mie città. Volevo che creare un PNG fosse semplice come vestire un manichino. Così ho preso esempio da Geppetto e ho dato vita ai miei manichini.
 
