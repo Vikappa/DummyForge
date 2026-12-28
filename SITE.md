@@ -22,3 +22,7 @@ Canonical home: https://vikappa.github.io/DummyForge/src/
 Sitemap: https://vikappa.github.io/DummyForge/src/sitemap.xml (also reachable via the sitemap index at https://vikappa.github.io/DummyForge/sitemap.xml).
 
 Search Console: the project root URL-prefix property includes all these URLs; an existing `/src/` property can submit the canonical sitemap directly. Verification files at both paths are preserved. No Node or external build dependency required.
+
+## SEO verification
+
+Run `python3 scripts/check_pages.py check` to check the source. The workflow validates the staged artifact before deployment, then checks the live sitemap index, sitemap, all canonical pages, legacy HTML redirects and Google verification files for HTTP 200 and matching metadata. Do not resubmit a sitemap to Search Console until the live verification step succeeds.
