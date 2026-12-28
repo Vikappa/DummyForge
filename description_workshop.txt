@@ -4,13 +4,10 @@ I started DummyForge because my world was enormous and there were never enough N
 
 Create custom residents for your Terraria towns: choose their appearance, write their dialogue, equip them for combat and, if you want, give them a profession.
 
-[h2]Two ways to create your residents[/h2]
-
-[img]https://raw.githubusercontent.com/Vikappa/DummyForge/main/icon_workshop.png[/img]
-
-[b]DummyForge[/b]
+[h2][img]https://i.imgur.com/F0LK1gq.png[/img] DummyForge[/h2]
 
 Craft the forge at a Hellforge:
+
 [list]
 [*]10 Souls of Light
 [*]10 Souls of Night
@@ -18,6 +15,7 @@ Craft the forge at a Hellforge:
 [/list]
 
 Place it, right-click and create your resident:
+
 [olist]
 [*]Choose armour, vanity items, wings and up to three accessories from your inventory. Each piece can be dyed independently. You keep your items.
 [*]Set attack and defence. Assign a weapon if you want your resident to fight. Weapons use their own projectiles and effects, with unlimited ammo.
@@ -25,9 +23,7 @@ Place it, right-click and create your resident:
 [*]Make sure a vacant, valid house is available. Your new resident will walk there just like any other town NPC.
 [/olist]
 
-[img]https://raw.githubusercontent.com/Vikappa/DummyForge/main/MannequinSoul.png[/img]
-
-[b]Mannequin Soul[/b]
+[h2][img]https://i.imgur.com/WiOmzzf.png[/img] Mannequin Soul[/h2]
 
 Bring a mannequin you've already placed to life. Craft the soul at a Hellforge with 1 Daybloom, 1 Soul of Light and 1 Soul of Night. Equip it on the mannequin and close the customization panel.
 
@@ -36,6 +32,7 @@ Your resident will appear exactly where the mannequin stood, wearing its outfit,
 [h2]Optional professions[/h2]
 
 Residents don't need a job. If you want one, assign a profession in the Work tab of the editor:
+
 [list]
 [*][b]Guide[/b] — inspect crafting recipes using the vanilla Guide interface.
 [*][b]Nurse[/b] — heal and remove curable debuffs at vanilla prices.
@@ -74,13 +71,10 @@ Ho creato DummyForge perché il mio mondo era enorme e non avevo abbastanza PNG 
 
 Crea abitanti personalizzati per le tue città di Terraria: scegli il loro aspetto, scrivi i dialoghi, equipaggiali per il combattimento e, se vuoi, assegna loro una professione.
 
-[h2]Due modi per creare i tuoi abitanti[/h2]
-
-[img]https://raw.githubusercontent.com/Vikappa/DummyForge/main/icon_workshop.png[/img]
-
-[b]DummyForge[/b]
+[h2][img]https://i.imgur.com/F0LK1gq.png[/img] DummyForge[/h2]
 
 Crea la forgia presso una Hellforge:
+
 [list]
 [*]10 Anime della luce
 [*]10 Anime della notte
@@ -88,6 +82,7 @@ Crea la forgia presso una Hellforge:
 [/list]
 
 Posizionala, interagisci con il tasto destro e crea il tuo abitante:
+
 [olist]
 [*]Scegli armature, abiti estetici, ali e fino a tre monili dal tuo inventario. Ogni pezzo può essere tinto separatamente. Non perdi i tuoi oggetti.
 [*]Imposta attacco e difesa. Assegna un'arma se vuoi che l'abitante combatta. Le armi usano i propri proiettili ed effetti, con munizioni infinite.
@@ -95,9 +90,7 @@ Posizionala, interagisci con il tasto destro e crea il tuo abitante:
 [*]Assicurati che ci sia un'abitazione valida e libera. Il nuovo abitante la raggiungerà a piedi come qualsiasi altro PNG cittadino.
 [/olist]
 
-[img]https://raw.githubusercontent.com/Vikappa/DummyForge/main/MannequinSoul.png[/img]
-
-[b]Anima del manichino[/b]
+[h2][img]https://i.imgur.com/WiOmzzf.png[/img] Anima del manichino[/h2]
 
 Dai vita a un manichino che hai già posizionato. Crea l'anima presso una Hellforge con 1 Fiordigiorno, 1 Anima della luce e 1 Anima della notte. Equipaggiala sul manichino e chiudi il pannello di personalizzazione.
 
@@ -106,6 +99,7 @@ L'abitante comparirà esattamente al posto del manichino, indossando i suoi abit
 [h2]Professioni facoltative[/h2]
 
 Gli abitanti non hanno bisogno di una professione. Se vuoi, puoi assegnarne una dalla scheda Lavoro dell'editor:
+
 [list]
 [*][b]Guida[/b] — consulta le ricette di crafting tramite l'interfaccia della Guida vanilla.
 [*][b]Infermiere[/b] — cura e rimuove i debuff curabili ai prezzi vanilla.
