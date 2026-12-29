@@ -3,6 +3,8 @@
 - Added optional jobs for created residents in the new work tab: Guide (vanilla recipe inspection, without the wall-of-flesh weakness), Nurse (vanilla heal pricing, clears debuffs), Engineer (vanilla reforge menu at the goblin price) and Traveling Merchant (personal daily shop rolled with the vanilla traveling-merchant algorithm, independent per resident). Clicking the selected job again clears it; the job name replaces the generic tag on hover, map and bestiary.
 - Aggiunta la gestione del bestiario per gli abitanti creati: ogni voce mostra il nome reale, il ritratto con il burattino in marcia nella scena del bioma preferito, una descrizione flavor, le resistenze ai debuff con le icone reali e tooltip in primo piano, l'etichetta del bioma e le stelle rarità in base alla barra debole-forte. Tutto modificabile dalla scheda Info Bestiario.
 - Aggiunti i lavori facoltativi degli abitanti creati nella nuova scheda Lavoro: Guida (ispezione ricette vanilla, senza la debolezza al wall of flesh), Infermiere (prezzo cura vanilla, rimuove i debuff), Ingegnere (menu reforga vanilla al prezzo del goblin) e Mercante Ambulante (shop personale giornaliero generato con l'algoritmo vanilla del mercante, indipendente per abitante). Ricliccando il lavoro selezionato si rimuove; il nome del lavoro sostituisce l'etichetta generica in hover, mappa e bestiario.
+- Implemented a workaround for compatibility issues with segmented bosses.
+- Implementata una soluzione alternativa per aggirare i problemi di compatibilità con i boss segmentati.
 
 1.0.22:
 - Each resident can have up to eight immunities chosen from eleven debuffs that affect NPC combat. Saving an immunity removes the matching active debuff. Existing selections reappear in the editor and work across languages.
