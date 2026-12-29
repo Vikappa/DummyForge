@@ -1,3 +1,62 @@
+1.3.0:
+- Added the Shimmer Master, a fifth optional job: its button joins the other job buttons in the Work tab, now arranged in three rows. Talking to a Shimmer Master opens a shimmer inspection menu styled like the Guide's recipe menu: place any item in the slot and the menu reveals what the shimmer would make of it — transformations, luck from coins, released critters or decrafting returns — with the vanilla guide slot's commands (pick up, place, swap, merge, right-click to pull items out, shift-click to send the stack back to the inventory). The job name appears over the resident, on the map and in the bestiary, like the other jobs.
+
+- Aggiunto il Maestro dello shimmer, un quinto lavoro facoltativo: il suo pulsante si unisce agli altri nella scheda Lavoro, ora disposta su tre righe. Parlare con un Maestro dello shimmer apre un menu di ispezione dello shimmer in stile menu ricette della Guida: posa qualsiasi oggetto nello slot e il menu rivela che cosa ne farebbe lo shimmer — trasformazioni, fortuna dalle monete, creature liberate o restituzioni del decrafting — con i comandi dello slot della guida vanilla (prendi, posa, scambia, unisci, tasto destro per estrarre oggetti, shift-click per rimandare lo stack nell'inventario). Il nome del lavoro compare sopra l'abitante, sulla mappa e nel bestiario, come gli altri lavori.
+
+1.2.4:
+- Added workarounds for segmented bosses: when the NPC count is close to the limit, the boss spawn is no longer disturbed. They were tested and are handled correctly, and in a world that already has 150 NPCs the boss spawns in full.
+
+- Aggiunti workaround per i boss segmentati: quando il numero di NPC è vicino al limite, lo spawn del boss non è più disturbato. Sono stati collaudati e sono gestiti correttamente e, in un mondo con già 150 NPC, il boss spawna per intero.
+
+1.2.3:
+- NPC slot handling now follows the active cap instead of the hardcoded vanilla 200: with the 999Npcs mod installed, the spawn gate, the housing UI, slot reset and edit, projectile ownership and the worm-boss space making all use the raised 999-slot limit, so nothing desynchronizes when the cap changes. Worm bosses no longer fail silently in crowded worlds: the no-capacity signal now matches the value SpawnBoss checks. Without 999Npcs the behaviour is exactly the same as before.
+
+- La gestione degli slot NPC ora segue il limite attivo invece del 200 vanilla hardcoded: con la mod 999Npcs installata, il gate di spawn, la UI case, il reset e la modifica degli slot, la provenienza dei proiettili e lo spazio per i boss vermi usano tutti il limite elevato di 999 slot, così nulla si desincronizza quando il limite cambia. I boss verme non falliscono più in silenzio nei mondi affollati: il segnale di "nessuno slot libero" ora coincide con il valore controllato da SpawnBoss. Senza 999Npcs il comportamento è esattamente lo stesso di prima.
+
+1.2.2:
+- Inverted the pagination arrows on the inventory town NPC page: "<" now moves to the next page and ">" back to the previous one. The counter and the page contents are unchanged.
+- Fixed tab switching in the resident editor: while an appearance sub-panel (hair, eye color, ...) was open, clicking Bestiary Info or Work kept showing that sub-panel instead of the selected tab. The editor tabs now always close the open sub-panel and render their own content, switching cleanly in every direction.
+
+- Invertite le frecce di paginazione nella pagina degli NPC town dell'inventario: "<" ora passa alla pagina successiva e ">" torna a quella precedente. Contatore e contenuto delle pagine restano invariati.
+- Risolto il cambio scheda nell'editor degli abitanti: con un sotto-pannello di aspetto (capelli, colore occhi, ...) aperto, cliccando Info Bestiario o Lavoro continuava a essere mostrato quello invece della scheda selezionata. Ora le schede dell'editor chiudono sempre il sotto-pannello aperto e mostrano il proprio contenuto, passando in modo pulito in tutte le direzioni.
+
+1.2.1:
+- Added Water Breathing to the Bestiary Info resistance menu. Residents with this option can stay underwater indefinitely.
+- In crowded worlds, residents temporarily make room for the Eater of Worlds and Calamity's Devourer of Gods. They keep their profiles and homes and return after the fight as NPC slots open up.
+- Fixed multiplayer issues with incomplete packets, disconnects and world changes. Mannequin Soul transformations now report success only after the resident appears. Interrupted transformations no longer leave a ghost profile in saves or on joining clients.
+- Traveling Merchants now share the same world day across clients and reloads. Their stock refreshes at dawn.
+- Improved biome and debuff icons in the editor and bestiary. Long names fit the bestiary panel. Hovering over a resident shows their name, while the map and bestiary also show their job.
+- The Bestiary Info tab shows a section title above the favorite-biome menu and above the debuff resistance list, matching the description title.
+- After a rename, clients other than the host kept showing the old name on hover and on the map. The name now follows the profile on every client as soon as the edit is broadcast.
+
+- Aggiunta Respirazione subacquea al menu delle resistenze in Info Bestiario. Gli abitanti con questa opzione possono restare sott’acqua senza limiti di tempo.
+- Nei mondi affollati gli abitanti lasciano temporaneamente il posto all'Eater of Worlds e al Devourer of Gods di Calamity. Conservano profilo e casa e rientrano dopo lo scontro, man mano che si liberano posti.
+- Corretti problemi multiplayer legati a pacchetti incompleti, disconnessioni e cambi di mondo. L'Anima del manichino conferma la trasformazione solo quando compare l'abitante. Le trasformazioni interrotte non lasciano più profili fantasma nei salvataggi o nel catalogo di chi entra.
+- I Mercanti ambulanti usano lo stesso giorno del mondo su tutti i client e dopo il caricamento di un salvataggio. L'assortimento si rinnova all'alba.
+- Migliorate le icone dei biomi e dei debuff nell'editor e nel bestiario. I nomi lunghi si adattano al pannello del bestiario. Puntando un abitante si vede il suo nome, mentre mappa e bestiario mostrano anche il lavoro.
+- La scheda Info Bestiario mostra un titolo di sezione sopra il menu del bioma preferito e sopra l'elenco delle resistenze ai debuff, come il titolo della descrizione.
+- Dopo una rinomina, sui client diversi dall'host continuavano a vedersi il vecchio nome con l'hover e sulla mappa. Ora il nome segue il profilo su tutti i client appena la modifica viene trasmessa.
+
+1.2.0:
+- Added bestiary management for created residents: each entry shows the real name, the portrait with the doll marching inside the preferred biome scene (when the biome has background art), a flavour description, debuff resistances with their real icons and top-layer tooltips, the biome tag and rarity stars following the weak-strong rank slider. All editable from the Bestiary Info tab.
+- Added optional jobs for created residents in the new Work tab: Guide (vanilla recipe inspection, without the Wall of Flesh sacrifice), Nurse (vanilla heal pricing, clears debuffs), Engineer (vanilla reforge menu at the goblin price) and Traveling Merchant (personal daily shop rolled with the vanilla traveling-merchant algorithm, independent per resident). Clicking the selected job again clears it; the job label appears next to the resident's name on the map and in the bestiary (the in-world hover shows only the name).
+- Aggiunta la gestione del bestiario per gli abitanti creati: ogni voce mostra il nome reale, il ritratto con il burattino in marcia nella scena del bioma preferito (quando il bioma ha uno sfondo), una descrizione flavor, le resistenze ai debuff con le icone reali e tooltip in primo piano, l'etichetta del bioma e le stelle rarità in base alla barra debole-forte. Tutto modificabile dalla scheda Info Bestiario.
+- Aggiunti i lavori facoltativi degli abitanti creati nella nuova scheda Lavoro: Guida (ispezione ricette vanilla, senza il sacrificio per il Wall of Flesh), Infermiere (prezzo cura vanilla, rimuove i debuff), Ingegnere (menu reforga vanilla al prezzo del goblin) e Mercante Ambulante (shop personale giornaliero generato con l'algoritmo vanilla del mercante, indipendente per abitante). Ricliccando il lavoro selezionato si rimuove; l'etichetta del lavoro compare accanto al nome dell'abitante sulla mappa e nel bestiario (l'hover nel mondo mostra solo il nome).
+- Implemented a workaround for compatibility issues with segmented bosses.
+- Implementata una soluzione alternativa per aggirare i problemi di compatibilità con i boss segmentati.
+
+1.0.22:
+- Each resident can have up to eight immunities chosen from eleven debuffs that affect NPC combat. Saving an immunity removes the matching active debuff. Existing selections reappear in the editor and work across languages.
+- Ogni abitante può avere fino a otto immunità scelte fra undici debuff che incidono sul combattimento degli NPC. Salvare un'immunità rimuove il relativo debuff in corso. Le scelte già salvate ricompaiono nell'editor e restano valide cambiando lingua.
+- Bestiary: entries of unused resident slots are now hidden, each entry shows the resident's actual name instead of the generic "Resident" label, and the entry icon is the resident's head portrait, updated when the character is edited.
+- Editor: the bottom-row buttons (Back, Bestiary Info, Create) no longer overlap.
+- Editor: the biome and debuff resistance fields are now preset selection menus. The biome menu lists every biome in the world (vanilla, Thorium, Calamity and other mods); the debuff menu offers the basic vanilla resistances.
+- Removed the Home field added in 1.0.21: residents respawn in the first available house again.
+- Bestiario: le voci degli slot abitanti non usati sono nascoste, ogni voce mostra il nome reale dell'abitante invece dell'etichetta generica «Abitante» e l'icona della voce è il ritratto della testa dell'abitante, aggiornato quando il personaggio viene modificato.
+- Editor: i pulsanti della riga inferiore (Indietro, Info Bestiario, Crea) non si sovrappongono più.
+- Editor: i campi bioma e resistenze ai debuff ora sono menu di scelta preimpostata. Il menu bioma elenca tutti i biome del mondo (vanilla, Thorium, Calamity e altre mod); il menu debuff offre le resistenze vanilla di base.
+- Rimosso il campo Casa aggiunto nella 1.0.21: gli abitanti riappaiono di nuovo nella prima casa disponibile.
+
 1.0.21:
 - Added a Home field to the resident editor: assign a specific house to a resident by entering its coordinates (X, Y). When the resident dies, they now respawn in their assigned home instead of the first available house. The home is saved in the world file and synced in multiplayer. Worlds saved with earlier versions keep loading normally; their residents stay homeless until a home is assigned.
 - Aggiunto un campo Casa all'editor degli abitanti: assegna una casa specifica a un abitante inserendo le sue coordinate (X, Y). Quando l'abitante muore, ora riappare nella casa assegnata invece della prima casa disponibile. La casa viene salvata nel file del mondo e sincronizzata in multiplayer. I mondi salvati con versioni precedenti caricano normalmente; i loro abitanti restano senzatetto finché non viene assegnata una casa.

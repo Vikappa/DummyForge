@@ -1,36 +1,140 @@
 [h1]DummyForge[/h1]
 
-I made DummyForge because I had a huge world and too few NPCs to fill it. I wanted to make creating an NPC as easy as dressing a mannequin. I couldn’t find a mod that felt right, so I took a page out of Geppetto’s book and brought the mannequins in my towns to life.
+I started DummyForge because my world was enormous and there were never enough NPCs to fill my towns. I wanted creating an NPC to be as easy as dressing a mannequin. So I took a page out of Geppetto's book and brought my mannequins to life.
 
-[h2]How to make a resident[/h2]
-[olist]
-[*]Craft a [b]DummyForge[/b] at a [b]Hellforge[/b] with 10 Souls of Light, 10 Souls of Night and 1 Mannequin. Make sure you have a vacant house.
-[*]Place the forge and right-click it. Pick an outfit from your inventory. You can mix armour and vanity items, add wings and up to three accessories, and dye each piece separately. You keep all your items.
-[*]Use the slider to set base attack and defence independently of the outfit. If you give your resident a weapon, they’ll draw it only in combat. They have unlimited ammo.
-[*]Select [b]Create[/b] to open Terraria's character creator. Pick a name, hairstyle and colours, then write what they'll say when you talk to them — up to six lines, said in rotation, one per conversation. Optionally fill in the [b]Home[/b] field (X, Y) to choose the house they respawn in when they die.
-[*]Fill in the [b]Info Bestiario[/b] tab to give your resident a bestiary entry: a favourite biome, debuff resistances and a description that shows on their bestiary page.
-[/olist]
+Create custom residents for your Terraria towns: choose their appearance, write their dialogue, equip them for combat and, if you want, give them a profession.
 
-To make changes later, talk to your resident and select [b]Edit[/b]. They’ll keep their home and their slot.
+In version 1.3 we've added a new job! The Shimmer Master! A guide specialized in shimmer transmutations.
 
-[h2]The Mannequin Soul[/h2]
-The [b]Mannequin Soul[/b] brings an already placed mannequin to life: equip the soul on it, close the panel and the mannequin becomes a resident wearing its outfit, wings and trinkets. Craft it at a Hellforge with a Daybloom, a Soul of Night and a Soul of Light.
+[h2][img]https://i.imgur.com/F0LK1gq.png[/img] DummyForge[/h2]
 
-[h2]Slots and multiplayer[/h2]
-Each world has [b]150 reusable slots[/b]. Residents share Terraria’s limit of 200 active NPCs with other townsfolk, enemies and pets. In multiplayer, the host manages residents and everyone can browse the catalogue under [b]Mod Configuration → DummyForge[/b].
+Craft the forge at a Hellforge:
 
-[h2]Mods I’ve played with[/h2]
-I’ve tested DummyForge in my world with these mods enabled together. DummyForge also works on its own.
 [list]
-[*]Thorium Mod 1.7.3.0
-[*]Calamity Mod 2.2.4 — I also tried giving a resident the [b]Nullification Pistol[/b].
-[*]AlchemistNPC Lite 1.9.9
-[*]Npcs Live In Evils 0.1.1
-[*]Bosses As NPCs 0.2.16
+[*]10 Souls of Light
+[*]10 Souls of Night
+[*]1 Mannequin
 [/list]
 
-[h2]Languages[/h2]
-In [b]1.0.18[/b] I added Russian, joining English, Italian, German, Spanish, French, Brazilian Portuguese and Simplified Chinese. In [b]1.0.21[/b] residents keep their assigned house when they die.
+Place it, right-click and create your resident:
 
-[h2]Thank you[/h2]
-Thank you to every subscriber and everyone who left a rating — your support keeps this little Geppetto workshop busy!
+[olist]
+[*]Choose armour, vanity items, wings and up to three accessories from your inventory. Each piece can be dyed independently. You keep your items.
+[*]Set attack and defence. Assign a weapon if you want your resident to fight. Weapons use their own projectiles and effects, with unlimited ammo.
+[*]Open Terraria's character creator to choose their name, appearance, colours and up to six custom dialogue lines.
+[*]Make sure a vacant, valid house is available. Your new resident will walk there just like any other town NPC.
+[/olist]
+
+[h2][img]https://i.imgur.com/WiOmzzf.png[/img] Mannequin Soul[/h2]
+
+Bring a mannequin you've already placed to life. Craft the soul at a Hellforge with 1 Daybloom, 1 Soul of Light and 1 Soul of Night. Equip it on the mannequin and close the customization panel.
+
+Your resident will appear exactly where the mannequin stood, wearing its outfit, wings and accessories. The mannequin and its equipped items are consumed in the transformation.
+
+[h2]Optional professions[/h2]
+
+Residents don't need a job. If you want one, assign a profession in the Work tab of the editor:
+
+[list]
+[*][b]Guide[/b] — inspect crafting recipes using the vanilla Guide interface.
+[*][b]Nurse[/b] — heal and remove curable debuffs at vanilla prices.
+[*][b]Engineer[/b] — reforge items at the Goblin Tinkerer's price.
+[*][b]Traveling Merchant[/b] — an independent shop, restocked daily using the vanilla merchant algorithm.
+[*][b]Shimmer Master[/b] — reveal what an item would become thrown into the shimmer, with a Guide-style inspection menu.
+[/list]
+
+Click the selected profession again to remove it. Its name appears over the resident, on the map and in the bestiary.
+
+[h2]Bestiary and customization[/h2]
+
+[list]
+[*]Write a custom bestiary description.
+[*]Choose a preferred biome and up to eight debuff resistances.
+[*]See the resident's name, animated portrait and rarity stars in the bestiary.
+[*]Talk to a resident and select Edit to change their appearance, dialogue, stats or profession without recreating them.
+[/list]
+
+[h2]Multiplayer and compatibility[/h2]
+
+Each world has [b]150 reusable resident slots[/b]. Terraria's global limit of 200 active NPCs still applies.
+
+In multiplayer, the host manages residents; other players can browse the catalogue in Mod Configuration → DummyForge.
+
+DummyForge has no mandatory dependencies. I've tested it in my own world alongside Thorium, Calamity, AlchemistNPC Lite, Npcs Live In Evils and Bosses As NPCs.
+
+[b]Supported languages:[/b] English, Italian, German, Spanish, French, Brazilian Portuguese, Russian and Simplified Chinese.
+
+[quote]Thank you to everyone who subscribed, played and left a rating. Your support keeps this little Geppetto workshop busy![/quote]
+
+[hr][/hr]
+
+[h1]DummyForge[/h1]
+
+Ho creato DummyForge perché il mio mondo era enorme e non avevo abbastanza PNG per popolare le mie città. Volevo che creare un PNG fosse semplice come vestire un manichino. Così ho preso esempio da Geppetto e ho dato vita ai miei manichini.
+
+Crea abitanti personalizzati per le tue città di Terraria: scegli il loro aspetto, scrivi i dialoghi, equipaggiali per il combattimento e, se vuoi, assegna loro una professione.
+
+Nella versione 1.3 abbiamo aggiunto un nuovo lavoro! Il Maestro dello shimmer! Una guida specializzata in trasmutazioni shimmer
+
+[h2][img]https://i.imgur.com/F0LK1gq.png[/img] DummyForge[/h2]
+
+Crea la forgia presso una Hellforge:
+
+[list]
+[*]10 Anime della luce
+[*]10 Anime della notte
+[*]1 Manichino
+[/list]
+
+Posizionala, interagisci con il tasto destro e crea il tuo abitante:
+
+[olist]
+[*]Scegli armature, abiti estetici, ali e fino a tre monili dal tuo inventario. Ogni pezzo può essere tinto separatamente. Non perdi i tuoi oggetti.
+[*]Imposta attacco e difesa. Assegna un'arma se vuoi che l'abitante combatta. Le armi usano i propri proiettili ed effetti, con munizioni infinite.
+[*]Apri l'editor personaggi di Terraria per scegliere nome, aspetto, colori e fino a sei battute personalizzate.
+[*]Assicurati che ci sia un'abitazione valida e libera. Il nuovo abitante la raggiungerà a piedi come qualsiasi altro PNG cittadino.
+[/olist]
+
+[h2][img]https://i.imgur.com/WiOmzzf.png[/img] Anima del manichino[/h2]
+
+Dai vita a un manichino che hai già posizionato. Crea l'anima presso una Hellforge con 1 Fiordigiorno, 1 Anima della luce e 1 Anima della notte. Equipaggiala sul manichino e chiudi il pannello di personalizzazione.
+
+L'abitante comparirà esattamente al posto del manichino, indossando i suoi abiti, le ali e i monili. Il manichino e gli oggetti equipaggiati vengono consumati dalla trasformazione.
+
+[h2]Professioni facoltative[/h2]
+
+Gli abitanti non hanno bisogno di una professione. Se vuoi, puoi assegnarne una dalla scheda Lavoro dell'editor:
+
+[list]
+[*][b]Guida[/b] — consulta le ricette di crafting tramite l'interfaccia della Guida vanilla.
+[*][b]Infermiere[/b] — cura e rimuove i debuff curabili ai prezzi vanilla.
+[*][b]Ingegnere[/b] — riforgia gli oggetti al prezzo dell'Inventore goblin.
+[*][b]Mercante ambulante[/b] — negozio indipendente, rifornito ogni giorno con l'algoritmo del mercante vanilla.
+[*][b]Maestro dello shimmer[/b] — rivela ciò che un oggetto diventerebbe gettato nello shimmer, con un menu di ispezione in stile Guida.
+[/list]
+
+Premi nuovamente la professione selezionata per rimuoverla. Il suo nome compare sopra l'abitante, sulla mappa e nel bestiario.
+
+[h2]Bestiario e personalizzazione[/h2]
+
+[list]
+[*]Scrivi una descrizione personalizzata per il bestiario.
+[*]Scegli un bioma preferito e fino a otto resistenze ai debuff.
+[*]Visualizza nome, ritratto animato e stelle di rarità nel bestiario.
+[*]Parla con un abitante e seleziona Modifica per cambiare aspetto, dialoghi, statistiche o professione senza ricrearlo.
+[/list]
+
+[h2]Multiplayer e compatibilità[/h2]
+
+Ogni mondo dispone di [b]150 slot abitante riutilizzabili[/b]. Rimane valido il limite globale di Terraria di 200 PNG attivi.
+
+In multiplayer l'host gestisce gli abitanti; gli altri giocatori possono consultare il catalogo da Configurazione mod → DummyForge.
+
+DummyForge non ha dipendenze obbligatorie. L'ho testato nel mio mondo insieme a Thorium, Calamity, AlchemistNPC Lite, Npcs Live In Evils e Bosses As NPCs.
+
+[b]Lingue supportate:[/b] italiano, inglese, tedesco, spagnolo, francese, portoghese brasiliano, russo e cinese semplificato.
+
+[quote]Grazie a tutti quelli che si sono iscritti, hanno giocato e lasciato una valutazione. Il vostro supporto tiene in attività questa piccola bottega di Geppetto![/quote]
+
+[h2]Source code / Codice sorgente[/h2]
+[url=https://github.com/Vikappa/DummyForge]GitHub — DummyForge[/url]
